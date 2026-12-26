@@ -1,0 +1,32 @@
+name: RobyOS
+
+options:
+  bundleIdPrefix: com.roby
+
+targets:
+  RobyOS:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+
+    sources:
+      - RobyOSApp.swift
+      - HomeView.swift
+      - MiniApps.swift
+      - SafariSettings.swift
+
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.roby.robyos
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        INFOPLIST_FILE: Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+
+schemes:
+  RobyOS:
+    build:
+      targets:
+        RobyOS: all
