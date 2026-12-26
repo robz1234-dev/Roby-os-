@@ -148,7 +148,7 @@ struct ReglagesView: View {
             Section("À propos") {
                 LigneInfo(titre: "Nom", valeur: "RobyOS")
                 LigneInfo(titre: "Style", valeur: "iOS 18")
-                LigneInfo(titre: "Version", valeur: "1.0")
+                LigneInfo(titre: "Version", valeur: "2.0")
                 LigneInfo(titre: "Appareil", valeur: UIDevice.current.model)
                 LigneInfo(titre: "Système réel", valeur: "\(UIDevice.current.systemName) \(UIDevice.current.systemVersion)")
                 if let niveau = niveauBatterie() {

@@ -14,16 +14,27 @@ targets:
       - HomeView.swift
       - MiniApps.swift
       - SafariSettings.swift
+      - Dopamine.swift
+      - ExtraApps.swift
+
+    resources:
+      - Assets.xcassets
+
+    preBuildScripts:
+      - name: Générer l'icône RobyOS
+        script: |
+          python3 "${SRCROOT}/GenerateIcon.py" "${SRCROOT}/Assets.xcassets/AppIcon.appiconset/icon-1024.png"
 
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.roby.robyos
-        MARKETING_VERSION: "1.0"
-        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "2.0"
+        CURRENT_PROJECT_VERSION: "2"
         INFOPLIST_FILE: Info.plist
         GENERATE_INFOPLIST_FILE: NO
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
 
 schemes:
   RobyOS:

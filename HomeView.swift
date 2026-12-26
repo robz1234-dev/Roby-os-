@@ -6,6 +6,7 @@ import AVFoundation
 
 enum AppKind: String, CaseIterable, Identifiable {
     case notes, calculatrice, horloge, meteo, photos, safari, messages, reglages, telephone
+    case dopamine, tweaks, musique, appstore, sante, cartes, fichiers, rappels, calendrier, camera, mail
     var id: String { rawValue }
 
     var titre: String {
@@ -19,6 +20,17 @@ enum AppKind: String, CaseIterable, Identifiable {
         case .messages: return "Messages"
         case .reglages: return "Réglages"
         case .telephone: return "Téléphone"
+        case .dopamine: return "Dopamine"
+        case .tweaks: return "Tweaks"
+        case .musique: return "Musique"
+        case .appstore: return "App Store"
+        case .sante: return "Santé"
+        case .cartes: return "Cartes"
+        case .fichiers: return "Fichiers"
+        case .rappels: return "Rappels"
+        case .calendrier: return "Calendrier"
+        case .camera: return "Appareil photo"
+        case .mail: return "Mail"
         }
     }
 
@@ -33,6 +45,17 @@ enum AppKind: String, CaseIterable, Identifiable {
         case .messages: return "message.fill"
         case .reglages: return "gearshape.fill"
         case .telephone: return "phone.fill"
+        case .dopamine: return "drop.fill"
+        case .tweaks: return "paintbrush.fill"
+        case .musique: return "music.note"
+        case .appstore: return "a.square.fill"
+        case .sante: return "heart.fill"
+        case .cartes: return "map.fill"
+        case .fichiers: return "folder.fill"
+        case .rappels: return "list.bullet.circle.fill"
+        case .calendrier: return "calendar"
+        case .camera: return "camera.fill"
+        case .mail: return "envelope.fill"
         }
     }
 
@@ -47,10 +70,21 @@ enum AppKind: String, CaseIterable, Identifiable {
         case .messages: return [Color(red: 0.35, green: 0.90, blue: 0.40), Color(red: 0.10, green: 0.75, blue: 0.30)]
         case .reglages: return [Color(red: 0.65, green: 0.68, blue: 0.72), Color(red: 0.42, green: 0.45, blue: 0.50)]
         case .telephone: return [Color(red: 0.35, green: 0.90, blue: 0.40), Color(red: 0.08, green: 0.70, blue: 0.28)]
+        case .dopamine: return [Color(red: 0.12, green: 0.12, blue: 0.18), Color(red: 0.05, green: 0.05, blue: 0.10)]
+        case .tweaks: return [Color(red: 0.35, green: 0.20, blue: 0.75), Color(red: 0.75, green: 0.25, blue: 0.85)]
+        case .musique: return [Color(red: 0.98, green: 0.30, blue: 0.45), Color(red: 0.85, green: 0.15, blue: 0.35)]
+        case .appstore: return [Color(red: 0.10, green: 0.45, blue: 1.0), Color(red: 0.25, green: 0.75, blue: 1.0)]
+        case .sante: return [Color(red: 1.0, green: 0.30, blue: 0.40), Color(red: 0.90, green: 0.15, blue: 0.30)]
+        case .cartes: return [Color(red: 0.45, green: 0.85, blue: 0.45), Color(red: 0.20, green: 0.65, blue: 0.35)]
+        case .fichiers: return [Color(red: 0.30, green: 0.65, blue: 1.0), Color(red: 0.15, green: 0.45, blue: 0.95)]
+        case .rappels: return [Color(red: 1.0, green: 0.60, blue: 0.15), Color(red: 0.95, green: 0.45, blue: 0.10)]
+        case .calendrier: return [Color(red: 1.0, green: 0.35, blue: 0.35), Color(red: 0.92, green: 0.92, blue: 0.95)]
+        case .camera: return [Color(red: 0.45, green: 0.47, blue: 0.52), Color(red: 0.20, green: 0.21, blue: 0.25)]
+        case .mail: return [Color(red: 0.20, green: 0.55, blue: 1.0), Color(red: 0.35, green: 0.75, blue: 1.0)]
         }
     }
 
-    var symboleSombre: Bool { self == .photos || self == .notes }
+    var symboleSombre: Bool { self == .photos || self == .notes || self == .calendrier }
 }
 
 func couleursFond(_ index: Int) -> [Color] {
@@ -94,40 +128,65 @@ struct ContentView: View {
     @State private var appOuverte: AppKind? = nil
     @State private var centreControle = false
     @AppStorage("fondIndex") private var fondIndex = 0
+    @AppStorage("tweaksInstallesCSV") private var tweaksCSV = ""
+    @State private var bougerFond = false
+
+    private var tweaks: Set<String> { tweaksInstalles(tweaksCSV) }
+    private var couleurs: [Color] {
+        tweaks.contains("themeNeon")
+            ? [Color(red: 0.05, green: 0.02, blue: 0.18), Color(red: 0.35, green: 0.05, blue: 0.55), Color(red: 0.05, green: 0.65, blue: 0.75)]
+            : couleursFond(fondIndex)
+    }
+    private var ressort: Animation {
+        tweaks.contains("rebond")
+            ? .spring(response: 0.42, dampingFraction: 0.55)
+            : .spring(response: 0.38, dampingFraction: 0.85)
+    }
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: couleursFond(fondIndex), startPoint: .topLeading, endPoint: .bottomTrailing)
+            LinearGradient(colors: couleurs, startPoint: .topLeading, endPoint: .bottomTrailing)
                 .ignoresSafeArea()
+                .animation(.easeInOut(duration: 0.6), value: tweaksCSV)
+
+            if tweaks.contains("fondAnime") || tweaks.contains("themeNeon") {
+                Circle().fill(Color.cyan.opacity(0.35)).frame(width: 320, height: 320)
+                    .blur(radius: 70)
+                    .offset(x: bougerFond ? 120 : -110, y: bougerFond ? -240 : -120)
+                Circle().fill(Color.pink.opacity(0.32)).frame(width: 280, height: 280)
+                    .blur(radius: 70)
+                    .offset(x: bougerFond ? -130 : 120, y: bougerFond ? 260 : 140)
+            }
 
             switch phase {
             case .demarrage:
                 DemarrageView()
                     .transition(.opacity)
             case .verrouille:
-                EcranVerrouille { withAnimation(.easeInOut(duration: 0.35)) { phase = .accueil } }
+                EcranVerrouille { withAnimation(.spring(response: 0.45, dampingFraction: 0.88)) { phase = .accueil } }
                     .transition(.move(edge: .top).combined(with: .opacity))
             case .accueil:
                 EcranAccueil(appOuverte: $appOuverte, centreControle: $centreControle)
-                    .transition(.opacity)
+                    .transition(.scale(scale: 1.07).combined(with: .opacity))
             }
 
             if let app = appOuverte, phase == .accueil {
                 VueApp(app: app) {
-                    withAnimation(.spring(response: 0.38, dampingFraction: 0.85)) { appOuverte = nil }
+                    withAnimation(ressort) { appOuverte = nil }
                 }
-                .transition(.scale(scale: 0.82).combined(with: .opacity))
+                .transition(.scale(scale: 0.55, anchor: .center).combined(with: .opacity))
                 .zIndex(2)
             }
 
             if centreControle, phase == .accueil {
-                CentreControle { withAnimation(.easeInOut(duration: 0.25)) { centreControle = false } }
+                CentreControle { withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { centreControle = false } }
                     .transition(.move(edge: .top).combined(with: .opacity))
                     .zIndex(3)
             }
         }
         .onAppear {
             UIDevice.current.isBatteryMonitoringEnabled = true
+            withAnimation(.easeInOut(duration: 7).repeatForever(autoreverses: true)) { bougerFond = true }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
                 withAnimation(.easeInOut(duration: 0.4)) { phase = .verrouille }
             }
@@ -222,6 +281,7 @@ struct EcranVerrouille: View {
 
 struct BarreStatut: View {
     var sombre: Bool = false
+    @AppStorage("tweaksInstallesCSV") private var tweaksCSV = ""
     var ouvrirCentre: (() -> Void)? = nil
 
     var body: some View {
@@ -242,7 +302,8 @@ struct BarreStatut: View {
             Image(systemName: "battery.100")
                 .font(.caption)
         }
-        .foregroundColor(sombre ? .black : .white)
+        .foregroundColor(tweaksInstalles(tweaksCSV).contains("barreNeon") && !sombre ? .cyan : (sombre ? .black : .white))
+        .shadow(color: tweaksInstalles(tweaksCSV).contains("barreNeon") && !sombre ? .cyan.opacity(0.8) : .clear, radius: 6)
         .padding(.horizontal, 26)
         .padding(.top, 8)
         .contentShape(Rectangle())
@@ -257,34 +318,67 @@ struct EcranAccueil: View {
     @Binding var centreControle: Bool
     @AppStorage("tailleIcones") private var tailleIcones = 60.0
     @AppStorage("nomAffiche") private var nomAffiche = "Roby"
+    @AppStorage("tweaksInstallesCSV") private var tweaksCSV = ""
+    @AppStorage("dopamineJailbreake") private var jailbreake = false
+    @State private var page = 0
+    @State private var modeEdition = false
 
-    private let grille: [AppKind] = [.notes, .calculatrice, .horloge, .meteo, .photos, .safari, .messages, .reglages]
-    private let dock: [AppKind] = [.telephone, .safari, .messages, .notes]
+    private var tweaks: Set<String> { tweaksInstalles(tweaksCSV) }
+    private var taille: CGFloat {
+        CGFloat(tailleIcones) * (tweaks.contains("iconesGeantes") ? 1.28 : 1.0)
+    }
+    private var ressort: Animation {
+        tweaks.contains("rebond")
+            ? .spring(response: 0.42, dampingFraction: 0.55)
+            : .spring(response: 0.38, dampingFraction: 0.85)
+    }
+
+    private let page1: [AppKind] = [.dopamine, .tweaks, .notes, .calculatrice,
+                                    .horloge, .meteo, .photos, .safari,
+                                    .messages, .musique, .appstore, .reglages]
+    private let page2: [AppKind] = [.sante, .cartes, .fichiers, .rappels,
+                                    .calendrier, .camera, .mail, .telephone]
+    private let dock: [AppKind] = [.telephone, .safari, .messages, .musique]
 
     var body: some View {
-        VStack(spacing: 14) {
-            BarreStatut { withAnimation(.easeInOut(duration: 0.25)) { centreControle = true } }
+        VStack(spacing: 12) {
+            BarreStatut { withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { centreControle = true } }
 
-            HStack(spacing: 12) {
-                WidgetHorloge()
-                WidgetBatterie(nom: nomAffiche)
+            if modeEdition {
+                Button {
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { modeEdition = false }
+                } label: {
+                    Text("OK")
+                        .font(.headline)
+                        .foregroundColor(.black)
+                        .padding(.horizontal, 20).padding(.vertical, 7)
+                        .background(Color.white)
+                        .clipShape(Capsule())
+                }
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .padding(.horizontal, 20)
+                .transition(.opacity.combined(with: .move(edge: .top)))
             }
-            .padding(.horizontal, 18)
 
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 18), count: 4), spacing: 22) {
-                ForEach(grille) { app in
-                    BoutonApp(app: app, taille: CGFloat(tailleIcones)) {
-                        withAnimation(.spring(response: 0.38, dampingFraction: 0.85)) { appOuverte = app }
-                    }
+            TabView(selection: $page) {
+                pageAccueil(apps: page1, avecWidgets: true).tag(0)
+                pageAccueil(apps: page2, avecWidgets: false).tag(1)
+            }
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .animation(.spring(response: 0.45, dampingFraction: 0.88), value: page)
+
+            HStack(spacing: 7) {
+                ForEach(0..<2, id: \.self) { i in
+                    Circle()
+                        .fill(Color.white.opacity(page == i ? 1 : 0.45))
+                        .frame(width: 8, height: 8)
+                        .scaleEffect(page == i ? 1.25 : 1)
+                        .animation(.spring(response: 0.35, dampingFraction: 0.7), value: page)
                 }
             }
-            .padding(.horizontal, 22)
-            .padding(.top, 6)
-
-            Spacer()
 
             Button {
-                withAnimation(.easeInOut(duration: 0.25)) { centreControle = true }
+                withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { centreControle = true }
             } label: {
                 Label("Centre de contrôle", systemImage: "switch.2")
                     .font(.subheadline.weight(.semibold))
@@ -295,18 +389,21 @@ struct EcranAccueil: View {
                     .clipShape(Capsule())
             }
 
-            HStack(spacing: 22) {
+            HStack(spacing: tweaks.contains("dockFlottant") ? 16 : 22) {
                 ForEach(dock) { app in
-                    BoutonApp(app: app, taille: CGFloat(tailleIcones), montrerTitre: false) {
-                        withAnimation(.spring(response: 0.38, dampingFraction: 0.85)) { appOuverte = app }
+                    BoutonApp(app: app, taille: taille * (tweaks.contains("dockFlottant") ? 0.88 : 1),
+                              montrerTitre: false, jiggle: modeEdition || tweaks.contains("jigglePermanent")) {
+                        ouvrir(app)
                     }
                 }
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 14)
-            .background(Color.white.opacity(0.28))
+            .background(tweaks.contains("dockTransparent") ? Color.clear : Color.white.opacity(0.28))
             .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
-            .padding(.horizontal, 16)
+            .shadow(color: tweaks.contains("dockFlottant") ? .black.opacity(0.35) : .clear, radius: 14, y: 6)
+            .padding(.horizontal, tweaks.contains("dockFlottant") ? 44 : 16)
+            .animation(.spring(response: 0.45, dampingFraction: 0.8), value: tweaksCSV)
 
             Capsule()
                 .fill(Color.white.opacity(0.9))
@@ -317,10 +414,61 @@ struct EcranAccueil: View {
             DragGesture(minimumDistance: 40)
                 .onEnded { valeur in
                     if valeur.translation.height > 70 {
-                        withAnimation(.easeInOut(duration: 0.25)) { centreControle = true }
+                        withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { centreControle = true }
                     }
                 }
         )
+    }
+
+    private func ouvrir(_ app: AppKind) {
+        if modeEdition {
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { modeEdition = false }
+            return
+        }
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        withAnimation(ressort) { appOuverte = app }
+    }
+
+    @ViewBuilder
+    private func pageAccueil(apps: [AppKind], avecWidgets: Bool) -> some View {
+        VStack(spacing: 18) {
+            if avecWidgets {
+                HStack(spacing: 12) {
+                    WidgetHorloge()
+                    WidgetBatterie(nom: nomAffiche)
+                }
+                .padding(.horizontal, 18)
+            } else {
+                HStack {
+                    Text(jailbreake ? "Jailbreaké (simulé) ✓" : "Astuce : appui long sur une icône = mode édition")
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(.white.opacity(0.9))
+                        .padding(.horizontal, 14).padding(.vertical, 8)
+                        .background(Color.black.opacity(0.25))
+                        .clipShape(Capsule())
+                    Spacer()
+                }
+                .padding(.horizontal, 18)
+            }
+
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 18), count: 4), spacing: 24) {
+                ForEach(Array(apps.enumerated()), id: \.element.id) { index, app in
+                    BoutonApp(app: app, taille: taille,
+                              montrerTitre: !tweaks.contains("sansLabels"),
+                              jiggle: modeEdition || tweaks.contains("jigglePermanent"),
+                              delaiJiggle: Double(index % 4) * 0.07) {
+                        ouvrir(app)
+                    }
+                    .onLongPressGesture(minimumDuration: 0.45) {
+                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.75)) { modeEdition = true }
+                    }
+                }
+            }
+            .padding(.horizontal, 22)
+            Spacer()
+        }
+        .padding(.top, 4)
     }
 }
 
@@ -375,23 +523,77 @@ struct WidgetBatterie: View {
     }
 }
 
+struct StyleAppuiElastique: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.86 : 1)
+            .animation(.spring(response: 0.28, dampingFraction: 0.55), value: configuration.isPressed)
+    }
+}
+
 struct BoutonApp: View {
     var app: AppKind
     var taille: CGFloat
     var montrerTitre: Bool = true
+    var jiggle: Bool = false
+    var delaiJiggle: Double = 0
     var action: () -> Void
+    @AppStorage("tweaksInstallesCSV") private var tweaksCSV = ""
+    @AppStorage("dopamineJailbreake") private var jailbreake = false
+    @State private var angle: Double = 0
+    @State private var apparue = false
+
+    private var rondes: Bool { tweaksInstalles(tweaksCSV).contains("iconesRondes") }
 
     var body: some View {
         Button(action: action) {
             VStack(spacing: 5) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: taille * 0.24, style: .continuous)
-                        .fill(LinearGradient(colors: app.couleurs, startPoint: .top, endPoint: .bottom))
-                        .frame(width: taille, height: taille)
-                        .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
-                    Image(systemName: app.symbole)
-                        .font(.system(size: taille * 0.44, weight: .semibold))
-                        .foregroundColor(app.symboleSombre ? Color(red: 0.25, green: 0.25, blue: 0.28) : .white)
+                ZStack(alignment: .topTrailing) {
+                    Group {
+                        if rondes {
+                            Circle()
+                                .fill(LinearGradient(colors: app.couleurs, startPoint: .top, endPoint: .bottom))
+                        } else {
+                            RoundedRectangle(cornerRadius: taille * 0.24, style: .continuous)
+                                .fill(LinearGradient(colors: app.couleurs, startPoint: .top, endPoint: .bottom))
+                        }
+                    }
+                    .frame(width: taille, height: taille)
+                    .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
+                    .overlay(
+                        Image(systemName: app.symbole)
+                            .font(.system(size: taille * 0.44, weight: .semibold))
+                            .foregroundColor(app == .dopamine ? .clear : (app.symboleSombre ? Color(red: 0.25, green: 0.25, blue: 0.28) : .white))
+                    )
+                    .overlay(
+                        Group {
+                            if app == .dopamine {
+                                GoutteForme()
+                                    .fill(LinearGradient(colors: [.cyan, .blue, .purple],
+                                                         startPoint: .top, endPoint: .bottom))
+                                    .frame(width: taille * 0.34, height: taille * 0.46)
+                            }
+                        }
+                    )
+
+                    if app == .tweaks && !jailbreake {
+                        Image(systemName: "lock.fill")
+                            .font(.caption2.weight(.bold))
+                            .foregroundColor(.white)
+                            .padding(5)
+                            .background(Color.red)
+                            .clipShape(Circle())
+                            .offset(x: 6, y: -6)
+                    }
+                    if app == .dopamine && jailbreake {
+                        Image(systemName: "checkmark")
+                            .font(.caption2.weight(.heavy))
+                            .foregroundColor(.white)
+                            .padding(5)
+                            .background(Color.green)
+                            .clipShape(Circle())
+                            .offset(x: 6, y: -6)
+                    }
                 }
                 if montrerTitre {
                     Text(app.titre)
@@ -402,7 +604,26 @@ struct BoutonApp: View {
                 }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(StyleAppuiElastique())
+        .rotationEffect(.degrees(angle))
+        .scaleEffect(apparue ? 1 : 0.6)
+        .opacity(apparue ? 1 : 0)
+        .onAppear {
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.65).delay(delaiJiggle)) { apparue = true }
+            majJiggle()
+        }
+        .onChange(of: jiggle) { _, _ in majJiggle() }
+    }
+
+    private func majJiggle() {
+        if jiggle {
+            angle = -2.2
+            withAnimation(.easeInOut(duration: 0.14).repeatForever(autoreverses: true).delay(delaiJiggle)) {
+                angle = 2.2
+            }
+        } else {
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { angle = 0 }
+        }
     }
 }
 
@@ -412,15 +633,18 @@ struct VueApp: View {
     var app: AppKind
     var fermer: () -> Void
 
+    private var fondSombre: Bool { app == .dopamine || app == .tweaks || app == .camera }
+
     var body: some View {
         ZStack(alignment: .bottom) {
-            Color(.systemBackground).ignoresSafeArea()
+            (fondSombre ? Color.black : Color(.systemBackground)).ignoresSafeArea()
 
             VStack(spacing: 0) {
-                BarreStatut(sombre: true)
+                BarreStatut(sombre: !fondSombre)
                 HStack {
                     Text(app.titre)
                         .font(.largeTitle.weight(.bold))
+                        .foregroundColor(fondSombre ? .white : .primary)
                     Spacer()
                     Button(action: fermer) {
                         Image(systemName: "xmark.circle.fill")
@@ -459,6 +683,17 @@ struct VueApp: View {
         case .messages: MessagesView()
         case .reglages: ReglagesView()
         case .telephone: TelephoneView()
+        case .dopamine: DopamineView()
+        case .tweaks: TweaksView()
+        case .musique: MusiqueView()
+        case .appstore: AppStoreView()
+        case .sante: SanteView()
+        case .cartes: CartesView()
+        case .fichiers: FichiersView()
+        case .rappels: RappelsView()
+        case .calendrier: CalendrierView()
+        case .camera: CameraView()
+        case .mail: MailView()
         }
     }
 }
