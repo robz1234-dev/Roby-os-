@@ -6,7 +6,7 @@ import AVFoundation
 
 enum AppKind: String, CaseIterable, Identifiable {
     case notes, calculatrice, horloge, meteo, photos, safari, messages, reglages, telephone
-    case dopamine, tweaks, musique, appstore, sante, cartes, fichiers, rappels, calendrier, camera, mail
+    case dopamine, tweaks, musique, appstore, sante, cartes, fichiers, rappels, calendrier, camera, mail, installer
     var id: String { rawValue }
 
     var titre: String {
@@ -31,6 +31,7 @@ enum AppKind: String, CaseIterable, Identifiable {
         case .calendrier: return "Calendrier"
         case .camera: return "Appareil photo"
         case .mail: return "Mail"
+        case .installer: return "IPA Installer"
         }
     }
 
@@ -56,6 +57,7 @@ enum AppKind: String, CaseIterable, Identifiable {
         case .calendrier: return "calendar"
         case .camera: return "camera.fill"
         case .mail: return "envelope.fill"
+        case .installer: return "shippingbox.fill"
         }
     }
 
@@ -81,10 +83,38 @@ enum AppKind: String, CaseIterable, Identifiable {
         case .calendrier: return [Color(red: 1.0, green: 0.35, blue: 0.35), Color(red: 0.92, green: 0.92, blue: 0.95)]
         case .camera: return [Color(red: 0.45, green: 0.47, blue: 0.52), Color(red: 0.20, green: 0.21, blue: 0.25)]
         case .mail: return [Color(red: 0.20, green: 0.55, blue: 1.0), Color(red: 0.35, green: 0.75, blue: 1.0)]
+        case .installer: return [Color(red: 0.05, green: 0.55, blue: 0.60), Color(red: 0.05, green: 0.30, blue: 0.55)]
         }
     }
 
     var symboleSombre: Bool { self == .photos || self == .notes || self == .calendrier }
+
+    /// Artwork PNG généré par GenerateIcons.py (vraie image, pas un symbole).
+    var iconeAsset: String {
+        switch self {
+        case .notes: return "IconeNotes"
+        case .calculatrice: return "IconeCalculatrice"
+        case .horloge: return "IconeHorloge"
+        case .meteo: return "IconeMeteo"
+        case .photos: return "IconePhotos"
+        case .safari: return "IconeSafari"
+        case .messages: return "IconeMessages"
+        case .reglages: return "IconeReglages"
+        case .telephone: return "IconeTelephone"
+        case .dopamine: return "IconeDopamine"
+        case .tweaks: return "IconeTweaks"
+        case .musique: return "IconeMusique"
+        case .appstore: return "IconeAppStore"
+        case .sante: return "IconeSante"
+        case .cartes: return "IconeCartes"
+        case .fichiers: return "IconeFichiers"
+        case .rappels: return "IconeRappels"
+        case .calendrier: return "IconeCalendrier"
+        case .camera: return "IconeCamera"
+        case .mail: return "IconeMail"
+        case .installer: return "IconeInstaller"
+        }
+    }
 }
 
 func couleursFond(_ index: Int) -> [Color] {
@@ -93,11 +123,12 @@ func couleursFond(_ index: Int) -> [Color] {
     case 2: return [Color(red: 0.02, green: 0.25, blue: 0.22), Color(red: 0.05, green: 0.55, blue: 0.45), Color(red: 0.55, green: 0.90, blue: 0.60)]
     case 3: return [Color(red: 0.10, green: 0.10, blue: 0.12), Color(red: 0.25, green: 0.25, blue: 0.30), Color(red: 0.45, green: 0.45, blue: 0.52)]
     case 4: return [Color(red: 0.95, green: 0.45, blue: 0.25), Color(red: 0.95, green: 0.65, blue: 0.30), Color(red: 0.98, green: 0.85, blue: 0.45)]
+    case 5: return [Color(red: 0.03, green: 0.05, blue: 0.22), Color(red: 0.16, green: 0.10, blue: 0.45), Color(red: 0.05, green: 0.55, blue: 0.50)]
     default: return [Color(red: 0.10, green: 0.35, blue: 0.85), Color(red: 0.25, green: 0.60, blue: 0.98), Color(red: 0.55, green: 0.85, blue: 1.0)]
     }
 }
 
-let nomsFonds = ["Océan", "Nuit violette", "Forêt", "Mono", "Coucher de soleil"]
+let nomsFonds = ["Océan", "Nuit violette", "Forêt", "Mono", "Coucher de soleil", "Aurora"]
 
 func heureTexte(_ date: Date) -> String {
     let f = DateFormatter()
@@ -121,13 +152,14 @@ func niveauBatterie() -> Int? {
 
 // MARK: - Racine
 
-enum Phase { case demarrage, verrouille, accueil }
+enum Phase { case demarrage, configuration, verrouille, accueil }
 
 struct ContentView: View {
     @State private var phase: Phase = .demarrage
     @State private var appOuverte: AppKind? = nil
     @State private var centreControle = false
-    @AppStorage("fondIndex") private var fondIndex = 0
+    @AppStorage("fondIndex") private var fondIndex = 5
+    @AppStorage("configurationTerminee") private var configurationTerminee = false
     @AppStorage("tweaksInstallesCSV") private var tweaksCSV = ""
     @State private var bougerFond = false
 
@@ -149,7 +181,7 @@ struct ContentView: View {
                 .ignoresSafeArea()
                 .animation(.easeInOut(duration: 0.6), value: tweaksCSV)
 
-            if tweaks.contains("fondAnime") || tweaks.contains("themeNeon") {
+            if fondIndex == 5 || tweaks.contains("fondAnime") || tweaks.contains("themeNeon") {
                 Circle().fill(Color.cyan.opacity(0.35)).frame(width: 320, height: 320)
                     .blur(radius: 70)
                     .offset(x: bougerFond ? 120 : -110, y: bougerFond ? -240 : -120)
@@ -160,8 +192,15 @@ struct ContentView: View {
 
             switch phase {
             case .demarrage:
-                DemarrageView()
+                BootView()
                     .transition(.opacity)
+            case .configuration:
+                ConfigurationView {
+                    configurationTerminee = true
+                    SonsRobyOS.jouer(.deverrouillage)
+                    withAnimation(.spring(response: 0.5, dampingFraction: 0.88)) { phase = .verrouille }
+                }
+                .transition(.opacity.combined(with: .scale(scale: 1.04)))
             case .verrouille:
                 EcranVerrouille { withAnimation(.spring(response: 0.45, dampingFraction: 0.88)) { phase = .accueil } }
                     .transition(.move(edge: .top).combined(with: .opacity))
@@ -178,17 +217,34 @@ struct ContentView: View {
                 .zIndex(2)
             }
 
+            if phase == .accueil {
+                VStack {
+                    DynamicIsland().padding(.top, 6)
+                    Spacer()
+                }
+                .zIndex(4)
+            }
+
             if centreControle, phase == .accueil {
                 CentreControle { withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { centreControle = false } }
                     .transition(.move(edge: .top).combined(with: .opacity))
                     .zIndex(3)
             }
         }
+        .onChange(of: configurationTerminee) { _, terminee in
+            if !terminee && phase == .accueil {
+                appOuverte = nil
+                centreControle = false
+                withAnimation(.easeInOut(duration: 0.4)) { phase = .configuration }
+            }
+        }
         .onAppear {
             UIDevice.current.isBatteryMonitoringEnabled = true
             withAnimation(.easeInOut(duration: 7).repeatForever(autoreverses: true)) { bougerFond = true }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
-                withAnimation(.easeInOut(duration: 0.4)) { phase = .verrouille }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.7) {
+                withAnimation(.easeInOut(duration: 0.45)) {
+                    phase = configurationTerminee ? .verrouille : .configuration
+                }
             }
         }
     }
@@ -219,6 +275,18 @@ struct EcranVerrouille: View {
     var deverrouiller: () -> Void
     @AppStorage("nomAffiche") private var nomAffiche = "Roby"
     @State private var glissement: CGFloat = 0
+    @State private var torcheVerrouille = false
+
+    private func basculerTorcheVerrouille() {
+        torcheVerrouille.toggle()
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        guard let appareil = AVCaptureDevice.default(for: .video), appareil.hasTorch else { return }
+        do {
+            try appareil.lockForConfiguration()
+            appareil.torchMode = torcheVerrouille ? .on : .off
+            appareil.unlockForConfiguration()
+        } catch { }
+    }
 
     var body: some View {
         VStack(spacing: 8) {
@@ -242,7 +310,41 @@ struct EcranVerrouille: View {
                 .font(.headline)
                 .foregroundColor(.white.opacity(0.9))
 
+            HStack(spacing: 12) {
+                WidgetAnalogique()
+                WidgetMeteoMini()
+            }
+            .padding(.top, 14)
+
+            VStack(spacing: 10) {
+                ForEach(Array(notificationsRobyOS.prefix(2))) { notif in
+                    CarteNotification(notif: notif)
+                }
+            }
+            .padding(.top, 12)
+
             Spacer()
+
+            HStack {
+                Button { basculerTorcheVerrouille() } label: {
+                    Image(systemName: torcheVerrouille ? "flashlight.on.fill" : "flashlight.off.fill")
+                        .font(.title3)
+                        .foregroundColor(torcheVerrouille ? .black : .white)
+                        .frame(width: 52, height: 52)
+                        .background(torcheVerrouille ? Color.white : Color.black.opacity(0.35))
+                        .clipShape(Circle())
+                }
+                Spacer()
+                Button(action: deverrouiller) {
+                    Image(systemName: "camera.fill")
+                        .font(.title3)
+                        .foregroundColor(.white)
+                        .frame(width: 52, height: 52)
+                        .background(Color.black.opacity(0.35))
+                        .clipShape(Circle())
+                }
+            }
+            .padding(.bottom, 14)
 
             Button(action: deverrouiller) {
                 VStack(spacing: 6) {
@@ -322,6 +424,17 @@ struct EcranAccueil: View {
     @AppStorage("dopamineJailbreake") private var jailbreake = false
     @State private var page = 0
     @State private var modeEdition = false
+    @State private var spotlight = false
+    @State private var notifications = false
+    @State private var multitache = false
+    @State private var appInstalleeOuverte: AppInstallee? = nil
+    @AppStorage("ipaInstalleesJSON") private var ipaJSON = ""
+    @AppStorage("appsRecentesCSV") private var recentesCSV = ""
+
+    private var installees: [AppInstallee] { appsInstallees(depuis: ipaJSON) }
+    private var recentes: [AppKind] {
+        recentesCSV.split(separator: ",").compactMap { AppKind(rawValue: String($0)) }
+    }
 
     private var tweaks: Set<String> { tweaksInstalles(tweaksCSV) }
     private var taille: CGFloat {
@@ -336,8 +449,8 @@ struct EcranAccueil: View {
     private let page1: [AppKind] = [.dopamine, .tweaks, .notes, .calculatrice,
                                     .horloge, .meteo, .photos, .safari,
                                     .messages, .musique, .appstore, .reglages]
-    private let page2: [AppKind] = [.sante, .cartes, .fichiers, .rappels,
-                                    .calendrier, .camera, .mail, .telephone]
+    private let page2: [AppKind] = [.installer, .sante, .cartes, .fichiers,
+                                    .rappels, .calendrier, .camera, .mail, .telephone]
     private let dock: [AppKind] = [.telephone, .safari, .messages, .musique]
 
     var body: some View {
@@ -363,12 +476,13 @@ struct EcranAccueil: View {
             TabView(selection: $page) {
                 pageAccueil(apps: page1, avecWidgets: true).tag(0)
                 pageAccueil(apps: page2, avecWidgets: false).tag(1)
+                pageBibliotheque.tag(2)
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
             .animation(.spring(response: 0.45, dampingFraction: 0.88), value: page)
 
             HStack(spacing: 7) {
-                ForEach(0..<2, id: \.self) { i in
+                ForEach(0..<3, id: \.self) { i in
                     Circle()
                         .fill(Color.white.opacity(page == i ? 1 : 0.45))
                         .frame(width: 8, height: 8)
@@ -377,16 +491,19 @@ struct EcranAccueil: View {
                 }
             }
 
-            Button {
-                withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { centreControle = true }
-            } label: {
-                Label("Centre de contrôle", systemImage: "switch.2")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundColor(.white)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 9)
-                    .background(Color.white.opacity(0.22))
-                    .clipShape(Capsule())
+            HStack(spacing: 10) {
+                boutonPilule("Rechercher", "magnifyingglass") {
+                    withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { spotlight = true }
+                }
+                boutonPilule("Centre de contrôle", "switch.2") {
+                    withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { centreControle = true }
+                }
+                boutonPilule("", "bell.badge.fill") {
+                    withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { notifications = true }
+                }
+                boutonPilule("", "square.stack.3d.up.fill") {
+                    withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { multitache = true }
+                }
             }
 
             HStack(spacing: tweaks.contains("dockFlottant") ? 16 : 22) {
@@ -418,6 +535,95 @@ struct EcranAccueil: View {
                     }
                 }
         )
+        .overlay {
+            if spotlight {
+                SpotlightView(ouvrir: { ouvrir($0) },
+                              ouvrirInstallee: { app in
+                                  spotlight = false
+                                  withAnimation(ressort) { appInstalleeOuverte = app }
+                              },
+                              fermer: { withAnimation(.spring(response: 0.4, dampingFraction: 0.86)) { spotlight = false } })
+                    .transition(.opacity.combined(with: .scale(scale: 1.05)))
+            }
+            if notifications {
+                CentreNotifications {
+                    withAnimation(.spring(response: 0.4, dampingFraction: 0.86)) { notifications = false }
+                }
+                .transition(.move(edge: .top).combined(with: .opacity))
+            }
+            if multitache {
+                MultitacheView(recentes: recentes, ouvrir: { ouvrir($0) }) {
+                    withAnimation(.spring(response: 0.4, dampingFraction: 0.86)) { multitache = false }
+                }
+                .transition(.opacity.combined(with: .scale(scale: 0.94)))
+            }
+            if let app = appInstalleeOuverte {
+                VueAppInstallee(app: app) {
+                    withAnimation(ressort) { appInstalleeOuverte = nil }
+                }
+                .transition(.scale(scale: 0.55).combined(with: .opacity))
+            }
+        }
+    }
+
+    private func boutonPilule(_ titre: String, _ symbole: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: symbole)
+                if !titre.isEmpty { Text(titre) }
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundColor(.white)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 9)
+            .background(Color.white.opacity(0.22))
+            .clipShape(Capsule())
+        }
+    }
+
+    @ViewBuilder
+    private var pageBibliotheque: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                Text("Bibliothèque d'apps")
+                    .font(.title2.weight(.bold)).foregroundColor(.white)
+                if !installees.isEmpty {
+                    Text("Installées via IPA Installer")
+                        .font(.headline).foregroundColor(.white.opacity(0.9))
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 18), count: 4), spacing: 24) {
+                        ForEach(installees) { app in
+                            Button {
+                                SonsRobyOS.jouer(.clic)
+                                withAnimation(ressort) { appInstalleeOuverte = app }
+                            } label: {
+                                VStack(spacing: 5) {
+                                    IconeInstallee(app: app, taille: taille)
+                                    Text(app.nom).font(.caption.weight(.medium))
+                                        .foregroundColor(.white).lineLimit(1)
+                                        .shadow(color: .black.opacity(0.4), radius: 2, y: 1)
+                                }
+                            }
+                            .buttonStyle(StyleAppuiElastique())
+                        }
+                    }
+                }
+                ForEach(Array([("Essentiel", [AppKind.telephone, .messages, .safari, .mail]),
+                         ("Créativité", [AppKind.photos, .camera, .musique, .notes]),
+                         ("Outils", [AppKind.reglages, .fichiers, .installer, .dopamine]),
+                         ("Plus", [AppKind.tweaks, .appstore, .sante, .cartes])].enumerated()), id: \.offset) { _, categorie in
+                    Text(categorie.0).font(.headline).foregroundColor(.white.opacity(0.9))
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 18), count: 4), spacing: 24) {
+                        ForEach(categorie.1) { app in
+                            BoutonApp(app: app, taille: taille,
+                                      montrerTitre: !tweaks.contains("sansLabels")) { ouvrir(app) }
+                        }
+                    }
+                }
+                Spacer(minLength: 30)
+            }
+            .padding(.horizontal, 22)
+            .padding(.top, 4)
+        }
     }
 
     private func ouvrir(_ app: AppKind) {
@@ -426,6 +632,12 @@ struct EcranAccueil: View {
             return
         }
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        SonsRobyOS.jouer(.clic)
+        var liste = recentes.filter { $0 != app }
+        liste.insert(app, at: 0)
+        recentesCSV = liste.prefix(6).map(\.rawValue).joined(separator: ",")
+        spotlight = false
+        multitache = false
         withAnimation(ressort) { appOuverte = app }
     }
 
@@ -434,8 +646,11 @@ struct EcranAccueil: View {
         VStack(spacing: 18) {
             if avecWidgets {
                 HStack(spacing: 12) {
-                    WidgetHorloge()
-                    WidgetBatterie(nom: nomAffiche)
+                    WidgetAnalogique()
+                    VStack(spacing: 10) {
+                        WidgetMeteoMini()
+                        WidgetBatterie(nom: nomAffiche)
+                    }
                 }
                 .padding(.horizontal, 18)
             } else {
@@ -549,32 +764,13 @@ struct BoutonApp: View {
         Button(action: action) {
             VStack(spacing: 5) {
                 ZStack(alignment: .topTrailing) {
-                    Group {
-                        if rondes {
-                            Circle()
-                                .fill(LinearGradient(colors: app.couleurs, startPoint: .top, endPoint: .bottom))
-                        } else {
-                            RoundedRectangle(cornerRadius: taille * 0.24, style: .continuous)
-                                .fill(LinearGradient(colors: app.couleurs, startPoint: .top, endPoint: .bottom))
-                        }
-                    }
-                    .frame(width: taille, height: taille)
-                    .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
-                    .overlay(
-                        Image(systemName: app.symbole)
-                            .font(.system(size: taille * 0.44, weight: .semibold))
-                            .foregroundColor(app == .dopamine ? .clear : (app.symboleSombre ? Color(red: 0.25, green: 0.25, blue: 0.28) : .white))
-                    )
-                    .overlay(
-                        Group {
-                            if app == .dopamine {
-                                GoutteForme()
-                                    .fill(LinearGradient(colors: [.cyan, .blue, .purple],
-                                                         startPoint: .top, endPoint: .bottom))
-                                    .frame(width: taille * 0.34, height: taille * 0.46)
-                            }
-                        }
-                    )
+                    Image(app.iconeAsset)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: taille, height: taille)
+                        .clipShape(rondes ? AnyShape(Circle())
+                                          : AnyShape(RoundedRectangle(cornerRadius: taille * 0.24, style: .continuous)))
+                        .shadow(color: .black.opacity(0.30), radius: 5, y: 3)
 
                     if app == .tweaks && !jailbreake {
                         Image(systemName: "lock.fill")
@@ -694,6 +890,7 @@ struct VueApp: View {
         case .calendrier: CalendrierView()
         case .camera: CameraView()
         case .mail: MailView()
+        case .installer: IPAInstallerView()
         }
     }
 }

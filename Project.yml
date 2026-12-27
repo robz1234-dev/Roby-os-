@@ -16,6 +16,8 @@ targets:
       - SafariSettings.swift
       - Dopamine.swift
       - ExtraApps.swift
+      - Wow.swift
+      - IPAInstaller.swift
 
     resources:
       - Assets.xcassets
@@ -24,12 +26,15 @@ targets:
       - name: Générer l'icône RobyOS
         script: |
           python3 "${SRCROOT}/GenerateIcon.py" "${SRCROOT}/Assets.xcassets/AppIcon.appiconset/icon-1024.png"
+      - name: Générer les icônes des apps RobyOS
+        script: |
+          python3 "${SRCROOT}/GenerateIcons.py"
 
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.roby.robyos
-        MARKETING_VERSION: "2.0"
-        CURRENT_PROJECT_VERSION: "2"
+        MARKETING_VERSION: "3.0"
+        CURRENT_PROJECT_VERSION: "3"
         INFOPLIST_FILE: Info.plist
         GENERATE_INFOPLIST_FILE: NO
         SWIFT_VERSION: "5.0"

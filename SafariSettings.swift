@@ -101,7 +101,8 @@ struct VueWeb: UIViewRepresentable {
 // MARK: - Réglages RobyOS
 
 struct ReglagesView: View {
-    @AppStorage("fondIndex") private var fondIndex = 0
+    @AppStorage("fondIndex") private var fondIndex = 5
+    @AppStorage("configurationTerminee") private var configurationTerminee = true
     @AppStorage("tailleIcones") private var tailleIcones = 60.0
     @AppStorage("nomAffiche") private var nomAffiche = "Roby"
 
@@ -122,7 +123,7 @@ struct ReglagesView: View {
                         ForEach(nomsFonds.indices, id: \.self) { i in
                             Button { fondIndex = i } label: {
                                 LinearGradient(colors: couleursFond(i), startPoint: .topLeading, endPoint: .bottomTrailing)
-                                    .frame(width: 46, height: 72)
+                                    .frame(width: 40, height: 66)
                                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                                     .overlay(
                                         RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -148,12 +149,22 @@ struct ReglagesView: View {
             Section("À propos") {
                 LigneInfo(titre: "Nom", valeur: "RobyOS")
                 LigneInfo(titre: "Style", valeur: "iOS 18")
-                LigneInfo(titre: "Version", valeur: "2.0")
+                LigneInfo(titre: "Version", valeur: "3.0")
                 LigneInfo(titre: "Appareil", valeur: UIDevice.current.model)
                 LigneInfo(titre: "Système réel", valeur: "\(UIDevice.current.systemName) \(UIDevice.current.systemVersion)")
                 if let niveau = niveauBatterie() {
                     LigneInfo(titre: "Batterie réelle", valeur: "\(niveau) %")
                 }
+            }
+
+            Section("Configuration") {
+                Button {
+                    configurationTerminee = false
+                } label: {
+                    Label("Refaire la configuration", systemImage: "sparkles")
+                }
+                Text("Relance l'assistant de premier démarrage (Bonjour, Wi-Fi, Face ID simulé, fond d'écran). Tes données RobyOS sont conservées.")
+                    .font(.footnote).foregroundColor(.secondary)
             }
 
             Section {
