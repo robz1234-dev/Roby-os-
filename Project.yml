@@ -21,24 +21,26 @@ targets:
       - Jeux.swift
       - NouvellesApps.swift
 
-    resources:
-      - IconeApp.xcassets
-
     preBuildScripts:
       - name: Générer l'icône RobyOS
         script: |
-          python3 "${SRCROOT}/GenerateIcon.py" "${SRCROOT}/IconeApp.xcassets/AppIcon.appiconset/icon-1024.png"
+          python3 "${SRCROOT}/GenerateIcon.py" "${SRCROOT}/AppIcon1024.png"
+
+    postBuildScripts:
+      - name: Copier l'icône RobyOS dans l'app
+        script: |
+          cp "${SRCROOT}/AppIcon1024.png" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/AppIcon1024.png"
+          ls -lh "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/AppIcon1024.png"
 
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.roby.robyos
         MARKETING_VERSION: "4.0"
-        CURRENT_PROJECT_VERSION: "5"
+        CURRENT_PROJECT_VERSION: "6"
         INFOPLIST_FILE: Info.plist
         GENERATE_INFOPLIST_FILE: NO
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
-        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
 
 schemes:
   RobyOS:
