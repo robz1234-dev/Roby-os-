@@ -101,7 +101,7 @@ struct VueWeb: UIViewRepresentable {
 // MARK: - Réglages RobyOS
 
 struct ReglagesView: View {
-    @AppStorage("fondIndex") private var fondIndex = 5
+    @AppStorage("fondIndex") private var fondIndex = 0
     @AppStorage("configurationTerminee") private var configurationTerminee = true
     @AppStorage("tailleIcones") private var tailleIcones = 60.0
     @AppStorage("nomAffiche") private var nomAffiche = "Roby"
@@ -149,7 +149,9 @@ struct ReglagesView: View {
             Section("À propos") {
                 LigneInfo(titre: "Nom", valeur: "RobyOS")
                 LigneInfo(titre: "Style", valeur: "iOS 18")
-                LigneInfo(titre: "Version", valeur: "3.0.1")
+                LigneInfo(titre: "Version", valeur: "4.0")
+                LigneInfo(titre: "Apps", valeur: "30 (dont Jeux : 6 jeux)")
+                LigneInfo(titre: "Tweaks", valeur: "23 (simulation)")
                 LigneInfo(titre: "Appareil", valeur: UIDevice.current.model)
                 LigneInfo(titre: "Système réel", valeur: "\(UIDevice.current.systemName) \(UIDevice.current.systemVersion)")
                 if let niveau = niveauBatterie() {

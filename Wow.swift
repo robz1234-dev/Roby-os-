@@ -111,7 +111,7 @@ struct BootView: View {
                             .offset(y: index < lettres ? 0 : 14)
                     }
                 }
-                Text("Version 3.0.1 · style iOS 18")
+                Text("Version 4.0 · icônes V1 · style iOS 18")
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(.white.opacity(0.75))
                     .opacity(lettres >= 6 ? 1 : 0)
@@ -142,7 +142,7 @@ struct BootView: View {
 
 struct ConfigurationView: View {
     var terminer: () -> Void
-    @AppStorage("fondIndex") private var fondIndex = 5
+    @AppStorage("fondIndex") private var fondIndex = 0
     @AppStorage("nomAffiche") private var nomAffiche = "Roby"
     @State private var etape = 0
     @State private var motBonjour = 0
@@ -215,7 +215,7 @@ struct ConfigurationView: View {
                     .foregroundColor(.white)
                     .id(motBonjour)
                     .transition(.opacity.combined(with: .scale(scale: 0.92)))
-                Text("Bienvenue sur RobyOS 3.0.1")
+                Text("Bienvenue sur RobyOS 4.0")
                     .font(.headline).foregroundColor(.white.opacity(0.8))
                 Button {
                     SonsRobyOS.jouer(.clic)
@@ -291,7 +291,7 @@ struct ConfigurationView: View {
             VStack(spacing: 16) {
                 Image(systemName: "checkmark.seal.fill")
                     .font(.system(size: 84)).foregroundColor(.green)
-                titre("Prêt, \(nomAffiche) !", "RobyOS 3.0.1 est configuré")
+                titre("Prêt, \(nomAffiche) !", "RobyOS 4.0 est configuré")
                 TextField("Ton nom", text: $nomAffiche)
                     .multilineTextAlignment(.center)
                     .font(.title3.weight(.semibold))
@@ -344,7 +344,7 @@ struct NotifRoby: Identifiable {
 }
 
 let notificationsRobyOS: [NotifRoby] = [
-    NotifRoby(app: .messages, titre: "Messages", texte: "RobyOS 3.0 est prêt, effet wow garanti ✨", quand: "maintenant"),
+    NotifRoby(app: .messages, titre: "Messages", texte: "RobyOS 4.0 est prêt : icônes V1, 30 apps, 6 jeux ✨", quand: "maintenant"),
     NotifRoby(app: .dopamine, titre: "Dopamine", texte: "Jailbreak simulé prêt à lancer (dans RobyOS).", quand: "il y a 5 min"),
     NotifRoby(app: .installer, titre: "IPA Installer", texte: "Importe un vrai .ipa, je lis son nom et son icône !", quand: "il y a 12 min"),
     NotifRoby(app: .meteo, titre: "Météo", texte: "Soleil et 24° dans RobyOS aujourd'hui.", quand: "il y a 1 h"),
@@ -354,7 +354,7 @@ struct CarteNotification: View {
     var notif: NotifRoby
     var body: some View {
         HStack(spacing: 12) {
-            IconeAppArtwork(app: notif.app, taille: 44)
+            IconeAppV1(app: notif.app, taille: 44)
             VStack(alignment: .leading, spacing: 2) {
                 HStack {
                     Text(notif.titre).font(.subheadline.weight(.bold)).foregroundColor(.white)
@@ -485,13 +485,13 @@ struct MultitacheView: View {
                         ForEach(recentes) { app in
                             Button { ouvrir(app) } label: {
                                 VStack(spacing: 12) {
-                                    IconeAppArtwork(app: app, taille: 84)
+                                    IconeAppV1(app: app, taille: 84)
                                     Text(app.titre).font(.headline).foregroundColor(.white)
                                     RoundedRectangle(cornerRadius: 16, style: .continuous)
                                         .fill(LinearGradient(colors: app.couleurs,
                                                              startPoint: .top, endPoint: .bottom))
                                         .frame(width: 150, height: 210)
-                                        .overlay(IconeAppArtwork(app: app, taille: 64))
+                                        .overlay(IconeAppV1(app: app, taille: 64))
                                         .shadow(color: .black.opacity(0.4), radius: 14, y: 8)
                                 }
                             }
@@ -514,6 +514,7 @@ struct MultitacheView: View {
 // MARK: - Dynamic Island simulée
 
 struct DynamicIsland: View {
+    @AppStorage("tweaksInstallesCSV") private var tweaksCSV = ""
     @State private var ouverte = false
     @State private var onde = false
 
@@ -523,7 +524,7 @@ struct DynamicIsland: View {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
         } label: {
             HStack(spacing: 10) {
-                IconeAppArtwork(app: .musique, taille: ouverte ? 40 : 16)
+                IconeAppV1(app: .musique, taille: ouverte ? 40 : 16)
                 if ouverte {
                     VStack(alignment: .leading, spacing: 1) {
                         Text("Neon Nights").font(.subheadline.weight(.bold)).foregroundColor(.white)
@@ -549,7 +550,11 @@ struct DynamicIsland: View {
             .frame(width: ouverte ? 300 : 96, height: ouverte ? 64 : 26)
             .background(Color.black)
             .clipShape(Capsule())
-            .shadow(color: .black.opacity(0.45), radius: 12, y: 4)
+            .overlay(Capsule().stroke(
+                tweaksInstalles(tweaksCSV).contains("barreNeon") ? Color.cyan : Color.clear,
+                lineWidth: 2))
+            .shadow(color: tweaksInstalles(tweaksCSV).contains("barreNeon") ? .cyan.opacity(0.8) : .black.opacity(0.45),
+                    radius: 12, y: 4)
         }
         .buttonStyle(.plain)
         .onAppear { onde = true }
@@ -592,7 +597,7 @@ struct WidgetAnalogique: View {
 struct WidgetMeteoMini: View {
     var body: some View {
         HStack(spacing: 10) {
-            IconeAppArtwork(app: .meteo, taille: 38)
+            IconeAppV1(app: .meteo, taille: 38)
             VStack(alignment: .leading, spacing: 1) {
                 Text("24°").font(.headline.weight(.bold)).foregroundColor(.white)
                 Text("Ensoleillé · RobyOS").font(.caption).foregroundColor(.white.opacity(0.85))

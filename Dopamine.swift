@@ -86,7 +86,8 @@ struct DopamineView: View {
         "[RobyOS] Chargement du thème iOS 18…",
         "[RobyOS] Préparation du magasin de tweaks…",
         "[RobyOS] Application des animations spring…",
-        "[RobyOS] Activation des icônes personnalisées…",
+        "[RobyOS] Retour aux icônes V1 dessinées…",
+        "[RobyOS] Chargement de 23 tweaks et 6 jeux…",
         "[RobyOS] Tout est prêt, respring simulé…"
     ]
 
@@ -126,7 +127,7 @@ struct DopamineView: View {
                             Text("Dopamine")
                                 .font(.system(size: 38, weight: .bold, design: .rounded))
                                 .foregroundColor(.white)
-                            Text("Version RobyOS 2.0 — simulation")
+                            Text("Version RobyOS 4.0 — simulation")
                                 .font(.subheadline)
                                 .foregroundColor(.white.opacity(0.65))
                             Text("iPhone 11 • RobyOS style iOS 18")
@@ -268,11 +269,48 @@ let catalogueTweaks: [Tweak] = [
           symbole: "textformat.slash", couleurs: [.teal, .green], categorie: "Icônes"),
     Tweak(id: "iconesGeantes", nom: "Icônes Géantes", description: "Icônes d’accueil beaucoup plus grandes.",
           symbole: "square.grid.2x2.fill", couleurs: [.red, .orange], categorie: "Icônes"),
-    Tweak(id: "barreNeon", nom: "Barre Néon", description: "Heure et batterie en cyan néon dans la barre de statut.",
+    Tweak(id: "barreNeon", nom: "Barre Néon", description: "Pilule Dynamic Island entourée de cyan néon qui brille.",
           symbole: "antenna.radiowaves.left.and.right", couleurs: [.cyan, .blue], categorie: "Thèmes"),
     Tweak(id: "jigglePermanent", nom: "Jiggle Party", description: "Les icônes dansent tout le temps, comme en mode édition.",
-          symbole: "music.note", couleurs: [.yellow, .orange], categorie: "Animations")
+          symbole: "music.note", couleurs: [.yellow, .orange], categorie: "Animations"),
+    Tweak(id: "iconesCarrees", nom: "Icônes Carrées", description: "Coins presque droits, look rétro jailbreak.",
+          symbole: "square.fill", couleurs: [.indigo, .blue], categorie: "Icônes"),
+    Tweak(id: "iconesMini", nom: "Icônes Mini", description: "Icônes d’accueil toutes petites et mignonnes.",
+          symbole: "arrow.down.right.and.arrow.up.left", couleurs: [.mint, .teal], categorie: "Icônes"),
+    Tweak(id: "grille5", nom: "Grille 5 Colonnes", description: "5 icônes par ligne sur l’écran d’accueil.",
+          symbole: "square.grid.3x3.fill", couleurs: [.blue, .purple], categorie: "Icônes"),
+    Tweak(id: "dockArcEnCiel", nom: "Dock Arc-en-ciel", description: "Le Dock devient un dégradé arc-en-ciel.",
+          symbole: "rainbow", couleurs: [.red, .purple], categorie: "Dock"),
+    Tweak(id: "ombresNeon", nom: "Ombres Néon", description: "Halo cyan néon sous chaque icône.",
+          symbole: "lightbulb.fill", couleurs: [.cyan, .indigo], categorie: "Thèmes"),
+    Tweak(id: "labelsColores", nom: "Noms Jaunes", description: "Noms des apps en jaune gras bien visible.",
+          symbole: "paintpalette.fill", couleurs: [.yellow, .orange], categorie: "Icônes"),
+    Tweak(id: "fondEtoile", nom: "Fond Étoilé", description: "80 étoiles dessinées sur le fond d’accueil.",
+          symbole: "star.fill", couleurs: [.indigo, .black], categorie: "Thèmes"),
+    Tweak(id: "pluieCoeurs", nom: "Pluie de Cœurs", description: "Des cœurs roses tombent sur l’accueil.",
+          symbole: "heart.fill", couleurs: [.pink, .red], categorie: "Animations"),
+    Tweak(id: "horlogeGeante", nom: "Horloge Géante", description: "Heure énorme en haut de la première page.",
+          symbole: "clock.fill", couleurs: [.gray, .black], categorie: "Thèmes"),
+    Tweak(id: "iconesInclinees", nom: "Icônes Inclinées", description: "Toutes les icônes penchées de travers.",
+          symbole: "arrow.triangle.2.circlepath", couleurs: [.orange, .pink], categorie: "Icônes"),
+    Tweak(id: "badgesPartout", nom: "Badges Partout", description: "Badge rouge « 1 » sur toutes les apps.",
+          symbole: "app.badge.fill", couleurs: [.red, .orange], categorie: "Icônes"),
+    Tweak(id: "fondFlou", nom: "Fond Flouté", description: "Fond d’accueil flou façon verre dépoli.",
+          symbole: "wind", couleurs: [.teal, .blue], categorie: "Thèmes"),
+    Tweak(id: "modeNuitForce", nom: "Mode Nuit Forcé", description: "RobyOS en sombre partout, même le jour.",
+          symbole: "moon.fill", couleurs: [.black, .indigo], categorie: "Thèmes")
 ]
+
+/// Sources façon Sileo (simulées) : chaque tweak appartient à une source.
+let sourcesTweaks = ["RobyOS Officiel", "Repo de Roby", "Communauté RobyOS"]
+
+func sourceDuTweak(_ tweak: Tweak) -> String {
+    switch tweak.categorie {
+    case "Thèmes", "Icônes": return "RobyOS Officiel"
+    case "Dock", "Animations": return "Repo de Roby"
+    default: return "Communauté RobyOS"
+    }
+}
 
 /// Ensemble des tweaks installés, persisté en CSV dans UserDefaults.
 func tweaksInstalles(_ csv: String) -> Set<String> {
@@ -282,15 +320,20 @@ func tweaksInstalles(_ csv: String) -> Set<String> {
 struct TweaksView: View {
     @AppStorage("dopamineJailbreake") private var jailbreake = false
     @AppStorage("tweaksInstallesCSV") private var csv = ""
+    @AppStorage("sourcesDesactiveesCSV") private var sourcesDesactiveesCSV = ""
     @State private var recherche = ""
     @State private var enInstallation: String? = nil
+    @State private var onglet = 0
 
     private var installes: Set<String> { tweaksInstalles(csv) }
+    private var sourcesDesactivees: Set<String> { tweaksInstalles(sourcesDesactiveesCSV) }
 
     private var filtres: [Tweak] {
         catalogueTweaks.filter {
-            recherche.isEmpty || $0.nom.localizedCaseInsensitiveContains(recherche)
-                || $0.categorie.localizedCaseInsensitiveContains(recherche)
+            !sourcesDesactivees.contains(sourceDuTweak($0))
+                && (recherche.isEmpty || $0.nom.localizedCaseInsensitiveContains(recherche)
+                    || $0.categorie.localizedCaseInsensitiveContains(recherche)
+                    || sourceDuTweak($0).localizedCaseInsensitiveContains(recherche))
         }
     }
 
@@ -332,18 +375,38 @@ struct TweaksView: View {
                             BadgeSimulation()
                         }
 
-                        HStack(spacing: 8) {
-                            Image(systemName: "magnifyingglass").foregroundColor(.white.opacity(0.6))
-                            TextField("Rechercher un tweak", text: $recherche)
-                                .foregroundColor(.white)
-                                .autocorrectionDisabled(true)
+                        Picker("Onglet", selection: $onglet) {
+                            Text("Paquets").tag(0)
+                            Text("Sources").tag(1)
+                            Text("Installés").tag(2)
+                            Text("Terminal").tag(3)
                         }
-                        .padding(12)
-                        .background(Color.white.opacity(0.10))
-                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .pickerStyle(.segmented)
 
-                        ForEach(filtres) { tweak in
-                            ligneTweak(tweak)
+                        if onglet == 0 {
+                            HStack(spacing: 8) {
+                                Image(systemName: "magnifyingglass").foregroundColor(.white.opacity(0.6))
+                                TextField("Rechercher un tweak", text: $recherche)
+                                    .foregroundColor(.white)
+                                    .autocorrectionDisabled(true)
+                            }
+                            .padding(12)
+                            .background(Color.white.opacity(0.10))
+                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+
+                            ForEach(filtres) { tweak in
+                                ligneTweak(tweak)
+                            }
+                            if filtres.isEmpty {
+                                Text("Aucun paquet : vérifie tes sources dans l’onglet Sources.")
+                                    .font(.subheadline).foregroundColor(.white.opacity(0.7))
+                            }
+                        } else if onglet == 1 {
+                            vueSources
+                        } else if onglet == 2 {
+                            vueInstalles
+                        } else {
+                            TerminalRobyOS(installes: installes)
                         }
 
                         Text("Magasin simulé façon Sileo : les tweaks ne modifient que RobyOS, jamais ton vrai iOS.")
@@ -375,7 +438,7 @@ struct TweaksView: View {
                 Text(tweak.description)
                     .font(.caption)
                     .foregroundColor(.white.opacity(0.65))
-                Text(tweak.categorie.uppercased())
+                Text("\(tweak.categorie.uppercased()) · \(sourceDuTweak(tweak))")
                     .font(.caption2.weight(.bold))
                     .foregroundColor(.cyan.opacity(0.9))
             }
@@ -401,6 +464,62 @@ struct TweaksView: View {
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 
+    private var vueSources: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Sources (simulées, façon Sileo)")
+                .font(.headline).foregroundColor(.white)
+            ForEach(sourcesTweaks, id: \.self) { source in
+                let active = !sourcesDesactivees.contains(source)
+                let nombre = catalogueTweaks.filter { sourceDuTweak($0) == source }.count
+                HStack(spacing: 12) {
+                    Image(systemName: "shippingbox.fill")
+                        .foregroundColor(.cyan)
+                        .frame(width: 40, height: 40)
+                        .background(Color.white.opacity(0.10))
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(source).font(.headline).foregroundColor(.white)
+                        Text("\(nombre) paquets · repo.robyos.local")
+                            .font(.caption).foregroundColor(.white.opacity(0.6))
+                    }
+                    Spacer()
+                    Toggle("", isOn: Binding(
+                        get: { active },
+                        set: { _ in basculerSource(source) }
+                    ))
+                    .labelsHidden()
+                    .tint(.green)
+                }
+                .padding(14)
+                .background(Color.white.opacity(0.07))
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            }
+            Text("Désactiver une source cache ses paquets dans l’onglet Paquets. Les tweaks déjà installés gardent leur effet.")
+                .font(.caption).foregroundColor(.white.opacity(0.6))
+        }
+    }
+
+    private var vueInstalles: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Paquets installés (\(installes.count))")
+                .font(.headline).foregroundColor(.white)
+            if installes.isEmpty {
+                Text("Aucun tweak installé. Va dans Paquets et appuie sur Installer !")
+                    .font(.subheadline).foregroundColor(.white.opacity(0.7))
+            }
+            ForEach(catalogueTweaks.filter { installes.contains($0.id) }) { tweak in
+                ligneTweak(tweak)
+            }
+        }
+    }
+
+    private func basculerSource(_ source: String) {
+        var ensemble = sourcesDesactivees
+        if ensemble.contains(source) { ensemble.remove(source) } else { ensemble.insert(source) }
+        sourcesDesactiveesCSV = ensemble.sorted().joined(separator: ",")
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+    }
+
     private func basculer(_ tweak: Tweak) {
         enInstallation = tweak.id
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
@@ -413,5 +532,107 @@ struct TweaksView: View {
             enInstallation = nil
             UINotificationFeedbackGenerator().notificationOccurred(.success)
         }
+    }
+}
+
+// MARK: - Terminal simulé (dans RobyOS uniquement)
+
+struct TerminalRobyOS: View {
+    var installes: Set<String>
+    @State private var lignes: [String] = [
+        "RobyOS Terminal (simulation)",
+        "Tape « aide » pour voir les commandes."
+    ]
+    @State private var commande = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Label("Terminal", systemImage: "terminal.fill")
+                    .font(.headline).foregroundColor(.white)
+                Spacer()
+                BadgeSimulation()
+            }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(Array(lignes.enumerated()), id: \.offset) { _, ligne in
+                        Text(ligne)
+                            .font(.system(.caption, design: .monospaced))
+                            .foregroundColor(.green.opacity(0.92))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+                .padding(14)
+            }
+            .frame(height: 260)
+            .background(Color.black.opacity(0.65))
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+
+            HStack(spacing: 8) {
+                Text("roby@robyos:~$")
+                    .font(.system(.caption, design: .monospaced))
+                    .foregroundColor(.cyan)
+                TextField("commande", text: $commande)
+                    .font(.system(.caption, design: .monospaced))
+                    .foregroundColor(.white)
+                    .autocorrectionDisabled(true)
+                    .textInputAutocapitalization(.never)
+                    .onSubmit(executer)
+                Button("OK", action: executer)
+                    .font(.subheadline.weight(.bold))
+                    .foregroundColor(.black)
+                    .padding(.horizontal, 14).padding(.vertical, 7)
+                    .background(Color.green)
+                    .clipShape(Capsule())
+            }
+            .padding(12)
+            .background(Color.white.opacity(0.10))
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+
+            Text("Terminal simulé : il ne touche jamais au vrai iOS, il répond juste dans RobyOS.")
+                .font(.caption).foregroundColor(.white.opacity(0.6))
+        }
+    }
+
+    private func executer() {
+        let saisie = commande.trimmingCharacters(in: .whitespaces)
+        commande = ""
+        guard !saisie.isEmpty else { return }
+        lignes.append("roby@robyos:~$ \(saisie)")
+        let parties = saisie.split(separator: " ").map(String.init)
+        let cmd = parties.first?.lowercased() ?? ""
+        switch cmd {
+        case "aide", "help":
+            lignes.append("Commandes : aide, ls, tweaks, version, date, echo, roby, neofetch, clear")
+        case "ls":
+            lignes.append("Apps/  Tweaks/  Jeux/  Fonds/  Notes/")
+        case "tweaks":
+            if installes.isEmpty {
+                lignes.append("Aucun tweak installé.")
+            } else {
+                let noms = catalogueTweaks.filter { installes.contains($0.id) }.map(\.nom)
+                lignes.append("\(installes.count) tweak(s) : \(noms.joined(separator: ", "))")
+            }
+        case "version":
+            lignes.append("RobyOS 4.0 (icônes V1, 30 apps, 6 jeux, 23 tweaks) — simulation")
+        case "date":
+            lignes.append(dateTexte(Date()) + " " + heureTexte(Date()))
+        case "echo":
+            lignes.append(parties.dropFirst().joined(separator: " "))
+        case "roby":
+            lignes.append("Salut Roby ! Ton RobyOS est le plus beau.")
+        case "neofetch":
+            lignes.append("  R   RobyOS 4.0")
+            lignes.append("  R   Appareil : iPhone 11 (simulé)")
+            lignes.append("  R   Icônes : V1 dessinées")
+            lignes.append("  R   Jailbreak : simulé, badge affiché")
+        case "clear":
+            lignes = []
+        case "jailbreak", "dopamine":
+            lignes.append("Déjà jailbreaké (dans RobyOS, simulation).")
+        default:
+            lignes.append("Commande inconnue : \(cmd). Tape « aide ».")
+        }
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
     }
 }

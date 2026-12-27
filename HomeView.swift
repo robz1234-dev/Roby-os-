@@ -7,6 +7,7 @@ import AVFoundation
 enum AppKind: String, CaseIterable, Identifiable {
     case notes, calculatrice, horloge, meteo, photos, safari, messages, reglages, telephone
     case dopamine, tweaks, musique, appstore, sante, cartes, fichiers, rappels, calendrier, camera, mail, installer
+    case jeux, contacts, podcasts, livres, bourse, maison, raccourcis, traduire, boussole
     var id: String { rawValue }
 
     var titre: String {
@@ -32,6 +33,15 @@ enum AppKind: String, CaseIterable, Identifiable {
         case .camera: return "Appareil photo"
         case .mail: return "Mail"
         case .installer: return "IPA Installer"
+        case .jeux: return "Jeux"
+        case .contacts: return "Contacts"
+        case .podcasts: return "Podcasts"
+        case .livres: return "Livres"
+        case .bourse: return "Bourse"
+        case .maison: return "Maison"
+        case .raccourcis: return "Raccourcis"
+        case .traduire: return "Traduire"
+        case .boussole: return "Boussole"
         }
     }
 
@@ -58,6 +68,15 @@ enum AppKind: String, CaseIterable, Identifiable {
         case .camera: return "camera.fill"
         case .mail: return "envelope.fill"
         case .installer: return "shippingbox.fill"
+        case .jeux: return "gamecontroller.fill"
+        case .contacts: return "person.crop.circle.fill"
+        case .podcasts: return "waveform.circle.fill"
+        case .livres: return "books.vertical.fill"
+        case .bourse: return "chart.bar.fill"
+        case .maison: return "house.fill"
+        case .raccourcis: return "bolt.circle.fill"
+        case .traduire: return "globe"
+        case .boussole: return "location.north.circle.fill"
         }
     }
 
@@ -84,37 +103,20 @@ enum AppKind: String, CaseIterable, Identifiable {
         case .camera: return [Color(red: 0.45, green: 0.47, blue: 0.52), Color(red: 0.20, green: 0.21, blue: 0.25)]
         case .mail: return [Color(red: 0.20, green: 0.55, blue: 1.0), Color(red: 0.35, green: 0.75, blue: 1.0)]
         case .installer: return [Color(red: 0.05, green: 0.55, blue: 0.60), Color(red: 0.05, green: 0.30, blue: 0.55)]
+        case .jeux: return [Color(red: 0.55, green: 0.20, blue: 0.95), Color(red: 0.95, green: 0.30, blue: 0.65)]
+        case .contacts: return [Color(red: 0.55, green: 0.58, blue: 0.65), Color(red: 0.32, green: 0.35, blue: 0.42)]
+        case .podcasts: return [Color(red: 0.65, green: 0.30, blue: 0.95), Color(red: 0.40, green: 0.15, blue: 0.80)]
+        case .livres: return [Color(red: 1.0, green: 0.55, blue: 0.15), Color(red: 0.92, green: 0.35, blue: 0.10)]
+        case .bourse: return [Color(red: 0.10, green: 0.75, blue: 0.45), Color(red: 0.05, green: 0.50, blue: 0.35)]
+        case .maison: return [Color(red: 1.0, green: 0.75, blue: 0.20), Color(red: 0.98, green: 0.55, blue: 0.15)]
+        case .raccourcis: return [Color(red: 0.15, green: 0.25, blue: 0.85), Color(red: 0.55, green: 0.25, blue: 0.95)]
+        case .traduire: return [Color(red: 0.10, green: 0.60, blue: 0.95), Color(red: 0.10, green: 0.35, blue: 0.85)]
+        case .boussole: return [Color(red: 0.95, green: 0.30, blue: 0.30), Color(red: 0.75, green: 0.15, blue: 0.25)]
         }
     }
 
     var symboleSombre: Bool { self == .photos || self == .notes || self == .calendrier }
 
-    /// Artwork PNG généré par GenerateIcons.py (vraie image, pas un symbole).
-    var iconeAsset: String {
-        switch self {
-        case .notes: return "IconeNotes"
-        case .calculatrice: return "IconeCalculatrice"
-        case .horloge: return "IconeHorloge"
-        case .meteo: return "IconeMeteo"
-        case .photos: return "IconePhotos"
-        case .safari: return "IconeSafari"
-        case .messages: return "IconeMessages"
-        case .reglages: return "IconeReglages"
-        case .telephone: return "IconeTelephone"
-        case .dopamine: return "IconeDopamine"
-        case .tweaks: return "IconeTweaks"
-        case .musique: return "IconeMusique"
-        case .appstore: return "IconeAppStore"
-        case .sante: return "IconeSante"
-        case .cartes: return "IconeCartes"
-        case .fichiers: return "IconeFichiers"
-        case .rappels: return "IconeRappels"
-        case .calendrier: return "IconeCalendrier"
-        case .camera: return "IconeCamera"
-        case .mail: return "IconeMail"
-        case .installer: return "IconeInstaller"
-        }
-    }
 }
 
 func couleursFond(_ index: Int) -> [Color] {
@@ -123,12 +125,11 @@ func couleursFond(_ index: Int) -> [Color] {
     case 2: return [Color(red: 0.02, green: 0.25, blue: 0.22), Color(red: 0.05, green: 0.55, blue: 0.45), Color(red: 0.55, green: 0.90, blue: 0.60)]
     case 3: return [Color(red: 0.10, green: 0.10, blue: 0.12), Color(red: 0.25, green: 0.25, blue: 0.30), Color(red: 0.45, green: 0.45, blue: 0.52)]
     case 4: return [Color(red: 0.95, green: 0.45, blue: 0.25), Color(red: 0.95, green: 0.65, blue: 0.30), Color(red: 0.98, green: 0.85, blue: 0.45)]
-    case 5: return [Color(red: 0.03, green: 0.05, blue: 0.22), Color(red: 0.16, green: 0.10, blue: 0.45), Color(red: 0.05, green: 0.55, blue: 0.50)]
     default: return [Color(red: 0.10, green: 0.35, blue: 0.85), Color(red: 0.25, green: 0.60, blue: 0.98), Color(red: 0.55, green: 0.85, blue: 1.0)]
     }
 }
 
-let nomsFonds = ["Océan", "Nuit violette", "Forêt", "Mono", "Coucher de soleil", "Aurora"]
+let nomsFonds = ["Océan", "Nuit violette", "Forêt", "Mono", "Coucher de soleil"]
 
 func heureTexte(_ date: Date) -> String {
     let f = DateFormatter()
@@ -158,7 +159,7 @@ struct ContentView: View {
     @State private var phase: Phase = .demarrage
     @State private var appOuverte: AppKind? = nil
     @State private var centreControle = false
-    @AppStorage("fondIndex") private var fondIndex = 5
+    @AppStorage("fondIndex") private var fondIndex = 0
     @AppStorage("configurationTerminee") private var configurationTerminee = false
     @AppStorage("tweaksInstallesCSV") private var tweaksCSV = ""
     @State private var bougerFond = false
@@ -179,9 +180,42 @@ struct ContentView: View {
         ZStack {
             LinearGradient(colors: couleurs, startPoint: .topLeading, endPoint: .bottomTrailing)
                 .ignoresSafeArea()
+                .scaleEffect(tweaks.contains("fondFlou") ? 1.15 : 1.0)
+                .blur(radius: tweaks.contains("fondFlou") ? 22 : 0)
                 .animation(.easeInOut(duration: 0.6), value: tweaksCSV)
 
-            if fondIndex == 5 || tweaks.contains("fondAnime") || tweaks.contains("themeNeon") {
+            if tweaks.contains("fondEtoile") {
+                ForEach(0..<80, id: \.self) { i in
+                    Circle()
+                        .fill(Color.white.opacity(0.35 + Double(i % 5) * 0.13))
+                        .frame(width: CGFloat(2 + (i % 3)), height: CGFloat(2 + (i % 3)))
+                        .offset(x: CGFloat((i * 53) % 380) - 190,
+                                y: CGFloat((i * 97) % 780) - 390)
+                }
+                .allowsHitTesting(false)
+            }
+
+            if tweaks.contains("pluieCoeurs") {
+                TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { contexte in
+                    let t = contexte.date.timeIntervalSinceReferenceDate
+                    ZStack {
+                        ForEach(0..<18, id: \.self) { i in
+                            Image(systemName: "heart.fill")
+                                .font(.system(size: CGFloat(14 + (i % 4) * 7)))
+                                .foregroundColor(Color.pink.opacity(0.55))
+                                .offset(x: CGFloat((i * 67) % 360) - 180,
+                                        y: CGFloat(-430 + (t * 45 + Double(i * 53)).truncatingRemainder(dividingBy: 920)))
+                        }
+                    }
+                }
+                .allowsHitTesting(false)
+            }
+
+            if tweaks.contains("modeNuitForce") {
+                Color.black.opacity(0.38).ignoresSafeArea().allowsHitTesting(false)
+            }
+
+            if tweaks.contains("fondAnime") || tweaks.contains("themeNeon") {
                 Circle().fill(Color.cyan.opacity(0.35)).frame(width: 320, height: 320)
                     .blur(radius: 70)
                     .offset(x: bougerFond ? 120 : -110, y: bougerFond ? -240 : -120)
@@ -238,7 +272,9 @@ struct ContentView: View {
                 withAnimation(.easeInOut(duration: 0.4)) { phase = .configuration }
             }
         }
+        .preferredColorScheme(tweaks.contains("modeNuitForce") ? .dark : nil)
         .onAppear {
+            if fondIndex > 4 { fondIndex = 0 }
             UIDevice.current.isBatteryMonitoringEnabled = true
             withAnimation(.easeInOut(duration: 7).repeatForever(autoreverses: true)) { bougerFond = true }
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.7) {
@@ -405,19 +441,27 @@ struct EcranAccueil: View {
 
     private var tweaks: Set<String> { tweaksInstalles(tweaksCSV) }
     private var taille: CGFloat {
-        min(CGFloat(tailleIcones), 60) * (tweaks.contains("iconesGeantes") ? 1.12 : 1.0)
+        var t = min(CGFloat(tailleIcones), 60)
+        if tweaks.contains("iconesGeantes") { t *= 1.12 }
+        if tweaks.contains("iconesMini") { t *= 0.76 }
+        if tweaks.contains("grille5") { t = min(t, 48) }
+        return t
     }
+    private var colonnes: Int { tweaks.contains("grille5") ? 5 : 4 }
     private var ressort: Animation {
         tweaks.contains("rebond")
             ? .spring(response: 0.42, dampingFraction: 0.55)
             : .spring(response: 0.38, dampingFraction: 0.85)
     }
 
-    private let page1: [AppKind] = [.dopamine, .tweaks, .notes, .calculatrice,
-                                    .horloge, .meteo, .photos, .safari,
-                                    .messages, .musique, .appstore, .reglages]
-    private let page2: [AppKind] = [.installer, .sante, .cartes, .fichiers,
-                                    .rappels, .calendrier, .camera, .mail, .telephone]
+    private let page1: [AppKind] = [.dopamine, .tweaks, .jeux, .notes,
+                                    .calculatrice, .horloge, .meteo, .photos,
+                                    .safari, .messages, .musique, .reglages]
+    private let page2: [AppKind] = [.appstore, .installer, .sante, .cartes,
+                                    .fichiers, .rappels, .calendrier, .camera,
+                                    .mail, .contacts, .podcasts, .livres]
+    private let page3: [AppKind] = [.bourse, .maison, .raccourcis, .traduire,
+                                    .boussole, .telephone]
     private let dock: [AppKind] = [.telephone, .safari, .messages, .musique]
 
     var body: some View {
@@ -430,13 +474,14 @@ struct EcranAccueil: View {
                 TabView(selection: $page) {
                     pageAccueil(apps: page1, avecWidgets: true).tag(0)
                     pageAccueil(apps: page2, avecWidgets: false).tag(1)
-                    pageBibliotheque.tag(2)
+                    pageAccueil(apps: page3, avecWidgets: false).tag(2)
+                    pageBibliotheque.tag(3)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 .animation(.spring(response: 0.45, dampingFraction: 0.88), value: page)
 
                 HStack(spacing: 7) {
-                    ForEach(0..<3, id: \.self) { i in
+                    ForEach(0..<4, id: \.self) { i in
                         Circle()
                             .fill(Color.white.opacity(page == i ? 1 : 0.45))
                             .frame(width: 7, height: 7)
@@ -471,7 +516,17 @@ struct EcranAccueil: View {
                 }
                 .padding(.horizontal, 18)
                 .padding(.vertical, 12)
-                .background(tweaks.contains("dockTransparent") ? Color.clear : Color.white.opacity(0.28))
+                .background {
+                    if tweaks.contains("dockArcEnCiel") {
+                        LinearGradient(colors: [.red, .orange, .yellow, .green, .blue, .purple],
+                                       startPoint: .leading, endPoint: .trailing)
+                            .opacity(0.75)
+                    } else if tweaks.contains("dockTransparent") {
+                        Color.clear
+                    } else {
+                        Color.white.opacity(0.28)
+                    }
+                }
                 .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
                 .shadow(color: tweaks.contains("dockFlottant") ? .black.opacity(0.35) : .clear, radius: 14, y: 6)
                 .padding(.horizontal, tweaks.contains("dockFlottant") ? 44 : 16)
@@ -589,9 +644,12 @@ struct EcranAccueil: View {
                     }
                 }
                 ForEach(Array([("Essentiel", [AppKind.telephone, .messages, .safari, .mail]),
-                         ("Créativité", [AppKind.photos, .camera, .musique, .notes]),
-                         ("Outils", [AppKind.reglages, .fichiers, .installer, .dopamine]),
-                         ("Plus", [AppKind.tweaks, .appstore, .sante, .cartes])].enumerated()), id: \.offset) { _, categorie in
+                         ("Jeux et fun", [AppKind.jeux, .musique, .podcasts, .livres]),
+                         ("Créativité", [AppKind.photos, .camera, .notes, .raccourcis]),
+                         ("Quotidien", [AppKind.horloge, .meteo, .rappels, .calendrier]),
+                         ("Outils", [AppKind.reglages, .fichiers, .installer, .calculatrice]),
+                         ("Jailbreak simulé", [AppKind.dopamine, .tweaks, .appstore, .boussole]),
+                         ("Plus", [AppKind.sante, .cartes, .contacts, .bourse, .maison, .traduire])].enumerated()), id: \.offset) { _, categorie in
                     Text(categorie.0).font(.headline).foregroundColor(.white.opacity(0.9))
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 18), count: 4), spacing: 24) {
                         ForEach(categorie.1) { app in
@@ -626,20 +684,20 @@ struct EcranAccueil: View {
     private func pageAccueil(apps: [AppKind], avecWidgets: Bool) -> some View {
         VStack(spacing: 20) {
             if avecWidgets {
-                // Un seul widget large (4x2) aligné sur la grille, aucun chevauchement
-                HStack(spacing: 16) {
-                    WidgetAnalogique(taille: 104)
-                    VStack(alignment: .leading, spacing: 8) {
-                        WidgetMeteoMini()
-                        WidgetBatterie(nom: nomAffiche)
+                if tweaks.contains("horlogeGeante") {
+                    TimelineView(.periodic(from: Date(), by: 1)) { contexte in
+                        Text(heureTexte(contexte.date))
+                            .font(.system(size: 74, weight: .bold, design: .rounded))
+                            .foregroundColor(.white)
+                            .shadow(color: .black.opacity(0.35), radius: 4, y: 2)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .padding(16)
-                .frame(maxWidth: .infinity)
-                .background(Color.black.opacity(0.22))
-                .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-                .padding(.horizontal, 20)
+                // Widgets façon V1 : horloge + batterie côte à côte
+                HStack(spacing: 12) {
+                    WidgetHorloge()
+                    WidgetBatterie(nom: nomAffiche)
+                }
+                .padding(.horizontal, 18)
             } else {
                 HStack {
                     Text(jailbreake ? "Jailbreaké (simulé) ✓" : "Astuce : appui long sur une icône = mode édition")
@@ -653,7 +711,7 @@ struct EcranAccueil: View {
                 .padding(.horizontal, 20)
             }
 
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: 4), spacing: 20) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: colonnes), spacing: 20) {
                 ForEach(Array(apps.enumerated()), id: \.element.id) { index, app in
                     BoutonApp(app: app, taille: taille,
                               montrerTitre: !tweaks.contains("sansLabels"),
@@ -683,7 +741,7 @@ struct WidgetHorloge: View {
                     .foregroundColor(.white.opacity(0.85))
                     .lineLimit(1)
                 Text(heureTexte(contexte.date))
-                    .font(.system(size: 26, weight: .bold, design: .rounded))
+                    .font(.system(size: 38, weight: .bold, design: .rounded))
                     .foregroundColor(.white)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -704,14 +762,14 @@ struct WidgetBatterie: View {
                 .lineLimit(1)
             if let niveau = niveauBatterie() {
                 Text("\(niveau) %")
-                    .font(.system(size: 26, weight: .bold, design: .rounded))
+                    .font(.system(size: 38, weight: .bold, design: .rounded))
                     .foregroundColor(.white)
                 Text("Batterie réelle")
                     .font(.caption2)
                     .foregroundColor(.white.opacity(0.85))
             } else {
                 Text("— %")
-                    .font(.system(size: 26, weight: .bold, design: .rounded))
+                    .font(.system(size: 38, weight: .bold, design: .rounded))
                     .foregroundColor(.white)
                 Text("Batterie inconnue")
                     .font(.caption2)
@@ -719,54 +777,42 @@ struct WidgetBatterie: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(Color.black.opacity(0.25))
+        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }
 
-// MARK: - Artwork d'icône (image embarquée, repli dessiné si absente)
+// MARK: - Icône d'app façon V1 (dessinée, aucune image) (image embarquée, repli dessiné si absente)
 
-final class CacheIcones {
-    static let partage = CacheIcones()
-    private var images: [String: UIImage] = [:]
-    func image(_ nom: String) -> UIImage? {
-        if let connue = images[nom] { return connue }
-        var trouvee: UIImage? = nil
-        if let base64 = iconesEmbarqueesBase64[nom],
-           let donnees = Data(base64Encoded: base64) {
-            trouvee = UIImage(data: donnees)
-        }
-        if trouvee == nil { trouvee = UIImage(named: nom) }
-        if let trouvee { images[nom] = trouvee }
-        return trouvee
-    }
-}
-
-struct IconeAppArtwork: View {
+struct IconeAppV1: View {
     var app: AppKind
     var taille: CGFloat
     var rondes: Bool = false
+    @AppStorage("tweaksInstallesCSV") private var tweaksCSV = ""
+
+    private var tweaks: Set<String> { tweaksInstalles(tweaksCSV) }
 
     var body: some View {
-        Group {
-            if let image = CacheIcones.partage.image(app.iconeAsset) {
-                Image(uiImage: image).resizable().scaledToFill()
-            } else {
-                ZStack {
-                    LinearGradient(colors: app.couleurs, startPoint: .top, endPoint: .bottom)
-                    Ellipse().fill(Color.white.opacity(0.28))
-                        .frame(width: taille * 1.1, height: taille * 0.55)
-                        .offset(y: -taille * 0.34)
-                        .blur(radius: taille * 0.10)
-                    Image(systemName: app.symbole)
-                        .font(.system(size: taille * 0.46, weight: .semibold))
-                        .foregroundColor(app.symboleSombre ? Color.black.opacity(0.75) : .white)
-                        .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
-                }
-            }
+        ZStack {
+            shape
+                .fill(LinearGradient(colors: app.couleurs, startPoint: .top, endPoint: .bottom))
+                .frame(width: taille, height: taille)
+                .shadow(color: tweaks.contains("ombresNeon") ? Color.cyan.opacity(0.9) : .black.opacity(0.25),
+                        radius: tweaks.contains("ombresNeon") ? 10 : 4, y: 2)
+            Image(systemName: app.symbole)
+                .font(.system(size: taille * 0.44, weight: .semibold))
+                .foregroundColor(app.symboleSombre ? Color(red: 0.25, green: 0.25, blue: 0.28) : .white)
         }
         .frame(width: taille, height: taille)
-        .clipShape(rondes ? AnyShape(Circle())
-                          : AnyShape(RoundedRectangle(cornerRadius: taille * 0.24, style: .continuous)))
-        .shadow(color: .black.opacity(0.30), radius: 5, y: 3)
+    }
+
+    private var shape: AnyShape {
+        if rondes { return AnyShape(Circle()) }
+        if tweaks.contains("iconesCarrees") {
+            return AnyShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+        }
+        return AnyShape(RoundedRectangle(cornerRadius: taille * 0.24, style: .continuous))
     }
 }
 
@@ -796,7 +842,7 @@ struct BoutonApp: View {
         Button(action: action) {
             VStack(spacing: 5) {
                 ZStack(alignment: .topTrailing) {
-                    IconeAppArtwork(app: app, taille: taille, rondes: rondes)
+                    IconeAppV1(app: app, taille: taille, rondes: rondes)
 
                     if app == .tweaks && !jailbreake {
                         Image(systemName: "lock.fill")
@@ -806,6 +852,15 @@ struct BoutonApp: View {
                             .background(Color.red)
                             .clipShape(Circle())
                             .offset(x: 6, y: -6)
+                    }
+                    if tweaksInstalles(tweaksCSV).contains("badgesPartout") {
+                        Text("1")
+                            .font(.caption2.weight(.heavy))
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 6).padding(.vertical, 2)
+                            .background(Color.red)
+                            .clipShape(Capsule())
+                            .offset(x: 7, y: -7)
                     }
                     if app == .dopamine && jailbreake {
                         Image(systemName: "checkmark")
@@ -819,15 +874,15 @@ struct BoutonApp: View {
                 }
                 if montrerTitre {
                     Text(app.titre)
-                        .font(.caption.weight(.medium))
-                        .foregroundColor(.white)
+                        .font(.caption.weight(tweaksInstalles(tweaksCSV).contains("labelsColores") ? .heavy : .medium))
+                        .foregroundColor(tweaksInstalles(tweaksCSV).contains("labelsColores") ? .yellow : .white)
                         .shadow(color: .black.opacity(0.4), radius: 2, y: 1)
                         .lineLimit(1)
                 }
             }
         }
         .buttonStyle(StyleAppuiElastique())
-        .rotationEffect(.degrees(angle))
+        .rotationEffect(.degrees(angle + (tweaksInstalles(tweaksCSV).contains("iconesInclinees") ? -7 : 0)))
         .scaleEffect(apparue ? 1 : 0.6)
         .opacity(apparue ? 1 : 0)
         .onAppear {
@@ -855,7 +910,7 @@ struct VueApp: View {
     var app: AppKind
     var fermer: () -> Void
 
-    private var fondSombre: Bool { app == .dopamine || app == .tweaks || app == .camera }
+    private var fondSombre: Bool { app == .dopamine || app == .tweaks || app == .camera || app == .jeux }
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -916,6 +971,15 @@ struct VueApp: View {
         case .camera: CameraView()
         case .mail: MailView()
         case .installer: IPAInstallerView()
+        case .jeux: JeuxView()
+        case .contacts: ContactsView()
+        case .podcasts: PodcastsView()
+        case .livres: LivresView()
+        case .bourse: BourseView()
+        case .maison: MaisonView()
+        case .raccourcis: RaccourcisView()
+        case .traduire: TraduireView()
+        case .boussole: BoussoleView()
         }
     }
 }

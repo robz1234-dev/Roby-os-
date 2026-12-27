@@ -10,8 +10,29 @@ struct AppInstallee: Codable, Identifiable, Equatable {
     var bundleID: String
     var version: String
     var iconeBase64: String? = nil
-    var iconeAsset: String? = nil
+    /// Icône dessinée façon V1 pour les exemples intégrés (symbole + dégradé RGB).
+    var symbole: String? = nil
+    var couleursRGB: [Double]? = nil
     var tailleOctets: Int = 0
+}
+
+extension AppInstallee {
+    var symboleDessine: String? {
+        if let symbole { return symbole }
+        switch bundleID {
+        case "com.roby.dolphy": return "fish.fill"
+        case "com.roby.neondrift": return "car.fill"
+        case "com.roby.subwayrunner": return "tram.fill"
+        default: return nil
+        }
+    }
+    var couleursDessinees: [Color] {
+        if let c = couleursRGB, c.count == 6 {
+            return [Color(red: c[0], green: c[1], blue: c[2]),
+                    Color(red: c[3], green: c[4], blue: c[5])]
+        }
+        return [.teal, .blue]
+    }
 }
 
 func appsInstallees(depuis json: String) -> [AppInstallee] {
@@ -35,15 +56,19 @@ struct IconeInstallee: View {
                let donnees = Data(base64Encoded: base64),
                let image = UIImage(data: donnees) {
                 Image(uiImage: image).resizable().scaledToFill()
-            } else if let asset = app.iconeAsset,
-                      let image = CacheIcones.partage.image(asset) {
-                Image(uiImage: image).resizable().scaledToFill()
             } else {
+                // Icône dessinée façon V1 (exemples intégrés, aucune image PNG)
                 ZStack {
-                    LinearGradient(colors: [.teal, .blue], startPoint: .top, endPoint: .bottom)
-                    Text(String(app.nom.prefix(1)).uppercased())
-                        .font(.system(size: taille * 0.5, weight: .bold, design: .rounded))
-                        .foregroundColor(.white)
+                    LinearGradient(colors: app.couleursDessinees, startPoint: .top, endPoint: .bottom)
+                    if let symbole = app.symboleDessine {
+                        Image(systemName: symbole)
+                            .font(.system(size: taille * 0.44, weight: .semibold))
+                            .foregroundColor(.white)
+                    } else {
+                        Text(String(app.nom.prefix(1)).uppercased())
+                            .font(.system(size: taille * 0.5, weight: .bold, design: .rounded))
+                            .foregroundColor(.white)
+                    }
                 }
             }
         }
@@ -353,11 +378,14 @@ struct IPAInstallerView: View {
 
     private let exemples: [AppInstallee] = [
         AppInstallee(nom: "Dolphy", bundleID: "com.roby.dolphy", version: "5.0",
-                     iconeAsset: "IconeDolphy", tailleOctets: 425_000),
+                     symbole: "fish.fill",
+                     couleursRGB: [0.10, 0.55, 0.95, 0.05, 0.30, 0.75], tailleOctets: 425_000),
         AppInstallee(nom: "Neon Drift", bundleID: "com.roby.neondrift", version: "1.2",
-                     iconeAsset: "IconeNeon", tailleOctets: 8_400_000),
+                     symbole: "car.fill",
+                     couleursRGB: [0.85, 0.15, 0.85, 0.15, 0.20, 0.85], tailleOctets: 8_400_000),
         AppInstallee(nom: "Subway Runner", bundleID: "com.roby.subwayrunner", version: "3.1",
-                     iconeAsset: "IconeSubway", tailleOctets: 24_000_000),
+                     symbole: "tram.fill",
+                     couleursRGB: [0.95, 0.55, 0.10, 0.90, 0.25, 0.15], tailleOctets: 24_000_000),
     ]
 
     var body: some View {
@@ -365,7 +393,7 @@ struct IPAInstallerView: View {
             ScrollView {
                 VStack(spacing: 18) {
                     HStack(spacing: 8) {
-                        IconeAppArtwork(app: .installer, taille: 54)
+                        IconeAppV1(app: .installer, taille: 54)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("IPA Installer").font(.title3.weight(.bold))
                             Text("Installe des .ipa dans RobyOS").font(.caption).foregroundColor(.secondary)
