@@ -35,8 +35,9 @@ struct IconeInstallee: View {
                let donnees = Data(base64Encoded: base64),
                let image = UIImage(data: donnees) {
                 Image(uiImage: image).resizable().scaledToFill()
-            } else if let asset = app.iconeAsset {
-                Image(asset).resizable().scaledToFill()
+            } else if let asset = app.iconeAsset,
+                      let image = CacheIcones.partage.image(asset) {
+                Image(uiImage: image).resizable().scaledToFill()
             } else {
                 ZStack {
                     LinearGradient(colors: [.teal, .blue], startPoint: .top, endPoint: .bottom)
@@ -364,9 +365,7 @@ struct IPAInstallerView: View {
             ScrollView {
                 VStack(spacing: 18) {
                     HStack(spacing: 8) {
-                        Image("IconeInstaller").resizable().scaledToFill()
-                            .frame(width: 54, height: 54)
-                            .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+                        IconeAppArtwork(app: .installer, taille: 54)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("IPA Installer").font(.title3.weight(.bold))
                             Text("Installe des .ipa dans RobyOS").font(.caption).foregroundColor(.secondary)
@@ -586,7 +585,6 @@ struct VueAppInstallee: View {
                            startPoint: .topLeading, endPoint: .bottomTrailing)
                 .ignoresSafeArea()
             VStack(spacing: 14) {
-                BarreStatut()
                 Spacer()
                 IconeInstallee(app: app, taille: 128)
                     .scaleEffect(pulse ? 1.05 : 1.0)

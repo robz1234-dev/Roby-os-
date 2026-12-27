@@ -9,6 +9,16 @@ Objectif de la 3.0 : que la personne se dise « wow, si c'était une vraie ROM�
 > De même, l’**IPA Installer** installe les apps **dans RobyOS uniquement** (simulation) : il ne peut pas installer d’IPA sur le vrai écran d’accueil iOS — pour ça, ça reste **SideStore**.
 > Le « jailbreak Dopamine » est aussi une **simulation** : aucun exploit réel, ça ne jailbreake pas l’iPhone.
 
+## Correctif 3.0.1 — écran d'accueil réparé
+
+D'après la capture de Roby sur iPhone 11 : les icônes images étaient invisibles
+(les PNG générés pendant le build arrivaient trop tard pour le catalogue d'assets),
+les widgets géants se chevauchaient, le dock était une pilule vide et une fausse
+barre de statut doublait la vraie. Corrigé : artworks d'icônes embarqués dans le
+code avec repli dessiné, un seul widget large aligné sur la grille 4 colonnes,
+dock normal avec 4 apps, boutons compacts, fausse barre de statut supprimée,
+Dynamic Island simulée réduite en petite pilule sous l'encoche.
+
 ## Nouveautés de la version 3.0 — effet « vraie ROM »
 
 - **Boot spectaculaire** : logo RobyOS qui se forme avec particules, lettres animées, barre de chargement système.
@@ -62,4 +72,4 @@ Aucun entitlement spécial n’est nécessaire pour RobyOS.
 
 - Nom : RobyOS
 - Bundle ID : `com.roby.robyos`
-- Version : 3.0
+- Version : 3.0.1

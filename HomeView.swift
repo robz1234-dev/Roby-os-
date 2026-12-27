@@ -219,7 +219,7 @@ struct ContentView: View {
 
             if phase == .accueil {
                 VStack {
-                    DynamicIsland().padding(.top, 6)
+                    DynamicIsland().padding(.top, 2)
                     Spacer()
                 }
                 .zIndex(4)
@@ -301,7 +301,7 @@ struct EcranVerrouille: View {
                         .font(.title3.weight(.semibold))
                         .foregroundColor(.white.opacity(0.95))
                     Text(heureTexte(contexte.date))
-                        .font(.system(size: 84, weight: .bold, design: .rounded))
+                        .font(.system(size: 76, weight: .bold, design: .rounded))
                         .foregroundColor(.white)
                 }
             }
@@ -310,9 +310,10 @@ struct EcranVerrouille: View {
                 .font(.headline)
                 .foregroundColor(.white.opacity(0.9))
 
-            HStack(spacing: 12) {
-                WidgetAnalogique()
+            HStack(spacing: 14) {
+                WidgetAnalogique(taille: 76)
                 WidgetMeteoMini()
+                    .frame(maxWidth: 220)
             }
             .padding(.top, 14)
 
@@ -379,40 +380,6 @@ struct EcranVerrouille: View {
     }
 }
 
-// MARK: - Barre de statut
-
-struct BarreStatut: View {
-    var sombre: Bool = false
-    @AppStorage("tweaksInstallesCSV") private var tweaksCSV = ""
-    var ouvrirCentre: (() -> Void)? = nil
-
-    var body: some View {
-        HStack {
-            TimelineView(.periodic(from: Date(), by: 10)) { contexte in
-                Text(heureTexte(contexte.date))
-                    .font(.subheadline.weight(.semibold))
-            }
-            Spacer()
-            Image(systemName: "cellularbars")
-                .font(.caption.weight(.semibold))
-            Image(systemName: "wifi")
-                .font(.caption.weight(.semibold))
-            if let niveau = niveauBatterie() {
-                Text("\(niveau) %")
-                    .font(.caption.weight(.semibold))
-            }
-            Image(systemName: "battery.100")
-                .font(.caption)
-        }
-        .foregroundColor(tweaksInstalles(tweaksCSV).contains("barreNeon") && !sombre ? .cyan : (sombre ? .black : .white))
-        .shadow(color: tweaksInstalles(tweaksCSV).contains("barreNeon") && !sombre ? .cyan.opacity(0.8) : .clear, radius: 6)
-        .padding(.horizontal, 26)
-        .padding(.top, 8)
-        .contentShape(Rectangle())
-        .onTapGesture { ouvrirCentre?() }
-    }
-}
-
 // MARK: - Accueil
 
 struct EcranAccueil: View {
@@ -438,7 +405,7 @@ struct EcranAccueil: View {
 
     private var tweaks: Set<String> { tweaksInstalles(tweaksCSV) }
     private var taille: CGFloat {
-        CGFloat(tailleIcones) * (tweaks.contains("iconesGeantes") ? 1.28 : 1.0)
+        min(CGFloat(tailleIcones), 60) * (tweaks.contains("iconesGeantes") ? 1.12 : 1.0)
     }
     private var ressort: Animation {
         tweaks.contains("rebond")
@@ -454,78 +421,81 @@ struct EcranAccueil: View {
     private let dock: [AppKind] = [.telephone, .safari, .messages, .musique]
 
     var body: some View {
-        VStack(spacing: 12) {
-            BarreStatut { withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { centreControle = true } }
+        GeometryReader { geo in
+            VStack(spacing: 10) {
+                // Place pour la Dynamic Island simulée (petite pilule sous l'encoche).
+                // Pas de fausse barre de statut : la vraie barre iOS reste seule.
+                Color.clear.frame(height: 30)
 
-            if modeEdition {
-                Button {
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { modeEdition = false }
-                } label: {
-                    Text("OK")
-                        .font(.headline)
-                        .foregroundColor(.black)
-                        .padding(.horizontal, 20).padding(.vertical, 7)
-                        .background(Color.white)
-                        .clipShape(Capsule())
+                TabView(selection: $page) {
+                    pageAccueil(apps: page1, avecWidgets: true).tag(0)
+                    pageAccueil(apps: page2, avecWidgets: false).tag(1)
+                    pageBibliotheque.tag(2)
                 }
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .padding(.horizontal, 20)
-                .transition(.opacity.combined(with: .move(edge: .top)))
-            }
+                .tabViewStyle(.page(indexDisplayMode: .never))
+                .animation(.spring(response: 0.45, dampingFraction: 0.88), value: page)
 
-            TabView(selection: $page) {
-                pageAccueil(apps: page1, avecWidgets: true).tag(0)
-                pageAccueil(apps: page2, avecWidgets: false).tag(1)
-                pageBibliotheque.tag(2)
-            }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            .animation(.spring(response: 0.45, dampingFraction: 0.88), value: page)
-
-            HStack(spacing: 7) {
-                ForEach(0..<3, id: \.self) { i in
-                    Circle()
-                        .fill(Color.white.opacity(page == i ? 1 : 0.45))
-                        .frame(width: 8, height: 8)
-                        .scaleEffect(page == i ? 1.25 : 1)
-                        .animation(.spring(response: 0.35, dampingFraction: 0.7), value: page)
-                }
-            }
-
-            HStack(spacing: 10) {
-                boutonPilule("Rechercher", "magnifyingglass") {
-                    withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { spotlight = true }
-                }
-                boutonPilule("Centre de contrôle", "switch.2") {
-                    withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { centreControle = true }
-                }
-                boutonPilule("", "bell.badge.fill") {
-                    withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { notifications = true }
-                }
-                boutonPilule("", "square.stack.3d.up.fill") {
-                    withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { multitache = true }
-                }
-            }
-
-            HStack(spacing: tweaks.contains("dockFlottant") ? 16 : 22) {
-                ForEach(dock) { app in
-                    BoutonApp(app: app, taille: taille * (tweaks.contains("dockFlottant") ? 0.88 : 1),
-                              montrerTitre: false, jiggle: modeEdition || tweaks.contains("jigglePermanent")) {
-                        ouvrir(app)
+                HStack(spacing: 7) {
+                    ForEach(0..<3, id: \.self) { i in
+                        Circle()
+                            .fill(Color.white.opacity(page == i ? 1 : 0.45))
+                            .frame(width: 7, height: 7)
+                            .scaleEffect(page == i ? 1.25 : 1)
+                            .animation(.spring(response: 0.35, dampingFraction: 0.7), value: page)
                     }
                 }
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 14)
-            .background(tweaks.contains("dockTransparent") ? Color.clear : Color.white.opacity(0.28))
-            .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous))
-            .shadow(color: tweaks.contains("dockFlottant") ? .black.opacity(0.35) : .clear, radius: 14, y: 6)
-            .padding(.horizontal, tweaks.contains("dockFlottant") ? 44 : 16)
-            .animation(.spring(response: 0.45, dampingFraction: 0.8), value: tweaksCSV)
 
-            Capsule()
-                .fill(Color.white.opacity(0.9))
-                .frame(width: 140, height: 5)
-                .padding(.bottom, 8)
+                HStack(spacing: 10) {
+                    boutonPilule("Rechercher", "magnifyingglass") {
+                        withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { spotlight = true }
+                    }
+                    boutonRond("switch.2") {
+                        withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { centreControle = true }
+                    }
+                    boutonRond("bell.badge.fill") {
+                        withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { notifications = true }
+                    }
+                    boutonRond("square.stack.3d.up.fill") {
+                        withAnimation(.spring(response: 0.42, dampingFraction: 0.86)) { multitache = true }
+                    }
+                }
+
+                // Dock normal façon iOS : 4 apps, hauteur contenue
+                HStack(spacing: 18) {
+                    ForEach(dock) { app in
+                        BoutonApp(app: app, taille: min(taille, 56),
+                                  montrerTitre: false, jiggle: modeEdition || tweaks.contains("jigglePermanent")) {
+                            ouvrir(app)
+                        }
+                    }
+                }
+                .padding(.horizontal, 18)
+                .padding(.vertical, 12)
+                .background(tweaks.contains("dockTransparent") ? Color.clear : Color.white.opacity(0.28))
+                .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+                .shadow(color: tweaks.contains("dockFlottant") ? .black.opacity(0.35) : .clear, radius: 14, y: 6)
+                .padding(.horizontal, tweaks.contains("dockFlottant") ? 44 : 16)
+                .animation(.spring(response: 0.45, dampingFraction: 0.8), value: tweaksCSV)
+                .padding(.bottom, 6)
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
+            .overlay(alignment: .topTrailing) {
+                if modeEdition {
+                    Button {
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { modeEdition = false }
+                    } label: {
+                        Text("OK")
+                            .font(.subheadline.weight(.bold))
+                            .foregroundColor(.black)
+                            .padding(.horizontal, 18).padding(.vertical, 6)
+                            .background(Color.white)
+                            .clipShape(Capsule())
+                    }
+                    .padding(.top, 34)
+                    .padding(.trailing, 20)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+                }
+            }
         }
         .gesture(
             DragGesture(minimumDistance: 40)
@@ -566,16 +536,27 @@ struct EcranAccueil: View {
         }
     }
 
+    private func boutonRond(_ symbole: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbole)
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(.white)
+                .frame(width: 36, height: 36)
+                .background(Color.white.opacity(0.22))
+                .clipShape(Circle())
+        }
+    }
+
     private func boutonPilule(_ titre: String, _ symbole: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 6) {
                 Image(systemName: symbole)
                 if !titre.isEmpty { Text(titre) }
             }
-            .font(.subheadline.weight(.semibold))
+            .font(.caption.weight(.semibold))
             .foregroundColor(.white)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 9)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
             .background(Color.white.opacity(0.22))
             .clipShape(Capsule())
         }
@@ -643,16 +624,22 @@ struct EcranAccueil: View {
 
     @ViewBuilder
     private func pageAccueil(apps: [AppKind], avecWidgets: Bool) -> some View {
-        VStack(spacing: 18) {
+        VStack(spacing: 20) {
             if avecWidgets {
-                HStack(spacing: 12) {
-                    WidgetAnalogique()
-                    VStack(spacing: 10) {
+                // Un seul widget large (4x2) aligné sur la grille, aucun chevauchement
+                HStack(spacing: 16) {
+                    WidgetAnalogique(taille: 104)
+                    VStack(alignment: .leading, spacing: 8) {
                         WidgetMeteoMini()
                         WidgetBatterie(nom: nomAffiche)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .padding(.horizontal, 18)
+                .padding(16)
+                .frame(maxWidth: .infinity)
+                .background(Color.black.opacity(0.22))
+                .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+                .padding(.horizontal, 20)
             } else {
                 HStack {
                     Text(jailbreake ? "Jailbreaké (simulé) ✓" : "Astuce : appui long sur une icône = mode édition")
@@ -663,10 +650,10 @@ struct EcranAccueil: View {
                         .clipShape(Capsule())
                     Spacer()
                 }
-                .padding(.horizontal, 18)
+                .padding(.horizontal, 20)
             }
 
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 18), count: 4), spacing: 24) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: 4), spacing: 20) {
                 ForEach(Array(apps.enumerated()), id: \.element.id) { index, app in
                     BoutonApp(app: app, taille: taille,
                               montrerTitre: !tweaks.contains("sansLabels"),
@@ -680,10 +667,10 @@ struct EcranAccueil: View {
                     }
                 }
             }
-            .padding(.horizontal, 22)
-            Spacer()
+            .padding(.horizontal, 24)
+            Spacer(minLength: 0)
         }
-        .padding(.top, 4)
+        .padding(.top, 6)
     }
 }
 
@@ -696,7 +683,7 @@ struct WidgetHorloge: View {
                     .foregroundColor(.white.opacity(0.85))
                     .lineLimit(1)
                 Text(heureTexte(contexte.date))
-                    .font(.system(size: 38, weight: .bold, design: .rounded))
+                    .font(.system(size: 26, weight: .bold, design: .rounded))
                     .foregroundColor(.white)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -717,14 +704,14 @@ struct WidgetBatterie: View {
                 .lineLimit(1)
             if let niveau = niveauBatterie() {
                 Text("\(niveau) %")
-                    .font(.system(size: 38, weight: .bold, design: .rounded))
+                    .font(.system(size: 26, weight: .bold, design: .rounded))
                     .foregroundColor(.white)
                 Text("Batterie réelle")
                     .font(.caption2)
                     .foregroundColor(.white.opacity(0.85))
             } else {
                 Text("— %")
-                    .font(.system(size: 38, weight: .bold, design: .rounded))
+                    .font(.system(size: 26, weight: .bold, design: .rounded))
                     .foregroundColor(.white)
                 Text("Batterie inconnue")
                     .font(.caption2)
@@ -732,9 +719,54 @@ struct WidgetBatterie: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(Color.black.opacity(0.25))
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+    }
+}
+
+// MARK: - Artwork d'icône (image embarquée, repli dessiné si absente)
+
+final class CacheIcones {
+    static let partage = CacheIcones()
+    private var images: [String: UIImage] = [:]
+    func image(_ nom: String) -> UIImage? {
+        if let connue = images[nom] { return connue }
+        var trouvee: UIImage? = nil
+        if let base64 = iconesEmbarqueesBase64[nom],
+           let donnees = Data(base64Encoded: base64) {
+            trouvee = UIImage(data: donnees)
+        }
+        if trouvee == nil { trouvee = UIImage(named: nom) }
+        if let trouvee { images[nom] = trouvee }
+        return trouvee
+    }
+}
+
+struct IconeAppArtwork: View {
+    var app: AppKind
+    var taille: CGFloat
+    var rondes: Bool = false
+
+    var body: some View {
+        Group {
+            if let image = CacheIcones.partage.image(app.iconeAsset) {
+                Image(uiImage: image).resizable().scaledToFill()
+            } else {
+                ZStack {
+                    LinearGradient(colors: app.couleurs, startPoint: .top, endPoint: .bottom)
+                    Ellipse().fill(Color.white.opacity(0.28))
+                        .frame(width: taille * 1.1, height: taille * 0.55)
+                        .offset(y: -taille * 0.34)
+                        .blur(radius: taille * 0.10)
+                    Image(systemName: app.symbole)
+                        .font(.system(size: taille * 0.46, weight: .semibold))
+                        .foregroundColor(app.symboleSombre ? Color.black.opacity(0.75) : .white)
+                        .shadow(color: .black.opacity(0.25), radius: 2, y: 1)
+                }
+            }
+        }
+        .frame(width: taille, height: taille)
+        .clipShape(rondes ? AnyShape(Circle())
+                          : AnyShape(RoundedRectangle(cornerRadius: taille * 0.24, style: .continuous)))
+        .shadow(color: .black.opacity(0.30), radius: 5, y: 3)
     }
 }
 
@@ -764,13 +796,7 @@ struct BoutonApp: View {
         Button(action: action) {
             VStack(spacing: 5) {
                 ZStack(alignment: .topTrailing) {
-                    Image(app.iconeAsset)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: taille, height: taille)
-                        .clipShape(rondes ? AnyShape(Circle())
-                                          : AnyShape(RoundedRectangle(cornerRadius: taille * 0.24, style: .continuous)))
-                        .shadow(color: .black.opacity(0.30), radius: 5, y: 3)
+                    IconeAppArtwork(app: app, taille: taille, rondes: rondes)
 
                     if app == .tweaks && !jailbreake {
                         Image(systemName: "lock.fill")
@@ -836,7 +862,6 @@ struct VueApp: View {
             (fondSombre ? Color.black : Color(.systemBackground)).ignoresSafeArea()
 
             VStack(spacing: 0) {
-                BarreStatut(sombre: !fondSombre)
                 HStack {
                     Text(app.titre)
                         .font(.largeTitle.weight(.bold))
@@ -912,7 +937,6 @@ struct CentreControle: View {
                 .onTapGesture { fermer() }
 
             VStack(spacing: 16) {
-                BarreStatut()
                 Text("Centre de contrôle")
                     .font(.title3.weight(.bold))
                     .foregroundColor(.white)

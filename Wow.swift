@@ -111,7 +111,7 @@ struct BootView: View {
                             .offset(y: index < lettres ? 0 : 14)
                     }
                 }
-                Text("Version 3.0 · style iOS 18")
+                Text("Version 3.0.1 · style iOS 18")
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(.white.opacity(0.75))
                     .opacity(lettres >= 6 ? 1 : 0)
@@ -215,7 +215,7 @@ struct ConfigurationView: View {
                     .foregroundColor(.white)
                     .id(motBonjour)
                     .transition(.opacity.combined(with: .scale(scale: 0.92)))
-                Text("Bienvenue sur RobyOS 3.0")
+                Text("Bienvenue sur RobyOS 3.0.1")
                     .font(.headline).foregroundColor(.white.opacity(0.8))
                 Button {
                     SonsRobyOS.jouer(.clic)
@@ -291,7 +291,7 @@ struct ConfigurationView: View {
             VStack(spacing: 16) {
                 Image(systemName: "checkmark.seal.fill")
                     .font(.system(size: 84)).foregroundColor(.green)
-                titre("Prêt, \(nomAffiche) !", "RobyOS 3.0 est configuré")
+                titre("Prêt, \(nomAffiche) !", "RobyOS 3.0.1 est configuré")
                 TextField("Ton nom", text: $nomAffiche)
                     .multilineTextAlignment(.center)
                     .font(.title3.weight(.semibold))
@@ -354,9 +354,7 @@ struct CarteNotification: View {
     var notif: NotifRoby
     var body: some View {
         HStack(spacing: 12) {
-            Image(notif.app.iconeAsset).resizable().scaledToFill()
-                .frame(width: 44, height: 44)
-                .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+            IconeAppArtwork(app: notif.app, taille: 44)
             VStack(alignment: .leading, spacing: 2) {
                 HStack {
                     Text(notif.titre).font(.subheadline.weight(.bold)).foregroundColor(.white)
@@ -379,7 +377,6 @@ struct CentreNotifications: View {
         ZStack {
             Color.black.opacity(0.45).ignoresSafeArea().onTapGesture { fermer() }
             VStack(spacing: 12) {
-                BarreStatut()
                 Text("Notifications").font(.title2.weight(.bold)).foregroundColor(.white)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 20)
@@ -423,7 +420,6 @@ struct SpotlightView: View {
         ZStack {
             Color.black.opacity(0.55).ignoresSafeArea().onTapGesture { fermer() }
             VStack(spacing: 16) {
-                BarreStatut()
                 HStack(spacing: 10) {
                     Image(systemName: "magnifyingglass").foregroundColor(.white.opacity(0.8))
                     TextField("Rechercher une app", text: $recherche)
@@ -479,7 +475,6 @@ struct MultitacheView: View {
         ZStack {
             Color.black.opacity(0.55).ignoresSafeArea().onTapGesture { fermer() }
             VStack(spacing: 18) {
-                BarreStatut()
                 Text("Apps récentes").font(.title2.weight(.bold)).foregroundColor(.white)
                 if recentes.isEmpty {
                     Text("Ouvre une app, elle apparaîtra ici.")
@@ -490,17 +485,13 @@ struct MultitacheView: View {
                         ForEach(recentes) { app in
                             Button { ouvrir(app) } label: {
                                 VStack(spacing: 12) {
-                                    Image(app.iconeAsset).resizable().scaledToFill()
-                                        .frame(width: 84, height: 84)
-                                        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                                    IconeAppArtwork(app: app, taille: 84)
                                     Text(app.titre).font(.headline).foregroundColor(.white)
                                     RoundedRectangle(cornerRadius: 16, style: .continuous)
                                         .fill(LinearGradient(colors: app.couleurs,
                                                              startPoint: .top, endPoint: .bottom))
                                         .frame(width: 150, height: 210)
-                                        .overlay(Image(app.iconeAsset).resizable().scaledToFill()
-                                            .frame(width: 64, height: 64)
-                                            .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous)))
+                                        .overlay(IconeAppArtwork(app: app, taille: 64))
                                         .shadow(color: .black.opacity(0.4), radius: 14, y: 8)
                                 }
                             }
@@ -532,9 +523,7 @@ struct DynamicIsland: View {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
         } label: {
             HStack(spacing: 10) {
-                Image("IconeMusique").resizable().scaledToFill()
-                    .frame(width: ouverte ? 40 : 20, height: ouverte ? 40 : 20)
-                    .clipShape(RoundedRectangle(cornerRadius: ouverte ? 10 : 6, style: .continuous))
+                IconeAppArtwork(app: .musique, taille: ouverte ? 40 : 16)
                 if ouverte {
                     VStack(alignment: .leading, spacing: 1) {
                         Text("Neon Nights").font(.subheadline.weight(.bold)).foregroundColor(.white)
@@ -556,8 +545,8 @@ struct DynamicIsland: View {
                     }
                 }
             }
-            .padding(.horizontal, ouverte ? 16 : 12)
-            .frame(width: ouverte ? 320 : 128, height: ouverte ? 72 : 34)
+            .padding(.horizontal, ouverte ? 16 : 10)
+            .frame(width: ouverte ? 300 : 96, height: ouverte ? 64 : 26)
             .background(Color.black)
             .clipShape(Capsule())
             .shadow(color: .black.opacity(0.45), radius: 12, y: 4)
@@ -570,6 +559,7 @@ struct DynamicIsland: View {
 // MARK: - Widgets vivants
 
 struct WidgetAnalogique: View {
+    var taille: CGFloat = 84
     var body: some View {
         TimelineView(.periodic(from: Date(), by: 1)) { contexte in
             let cal = Calendar.current
@@ -593,6 +583,8 @@ struct WidgetAnalogique: View {
                 Circle().fill(Color.orange).frame(width: 7, height: 7)
             }
             .frame(width: 84, height: 84)
+            .scaleEffect(taille / 84)
+            .frame(width: taille, height: taille)
         }
     }
 }
@@ -600,17 +592,13 @@ struct WidgetAnalogique: View {
 struct WidgetMeteoMini: View {
     var body: some View {
         HStack(spacing: 10) {
-            Image("IconeMeteo").resizable().scaledToFill()
-                .frame(width: 44, height: 44)
-                .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+            IconeAppArtwork(app: .meteo, taille: 38)
             VStack(alignment: .leading, spacing: 1) {
-                Text("24°").font(.title3.weight(.bold)).foregroundColor(.white)
+                Text("24°").font(.headline.weight(.bold)).foregroundColor(.white)
                 Text("Ensoleillé · RobyOS").font(.caption).foregroundColor(.white.opacity(0.85))
             }
             Spacer()
         }
-        .padding(12)
-        .background(Color.black.opacity(0.25))
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .padding(.vertical, 2)
     }
 }

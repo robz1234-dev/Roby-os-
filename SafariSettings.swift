@@ -141,7 +141,7 @@ struct ReglagesView: View {
 
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Taille des icônes : \(Int(tailleIcones))")
-                    Slider(value: $tailleIcones, in: 48...72, step: 2)
+                    Slider(value: $tailleIcones, in: 48...60, step: 2)
                 }
                 .padding(.vertical, 4)
             }
@@ -149,7 +149,7 @@ struct ReglagesView: View {
             Section("À propos") {
                 LigneInfo(titre: "Nom", valeur: "RobyOS")
                 LigneInfo(titre: "Style", valeur: "iOS 18")
-                LigneInfo(titre: "Version", valeur: "3.0")
+                LigneInfo(titre: "Version", valeur: "3.0.1")
                 LigneInfo(titre: "Appareil", valeur: UIDevice.current.model)
                 LigneInfo(titre: "Système réel", valeur: "\(UIDevice.current.systemName) \(UIDevice.current.systemVersion)")
                 if let niveau = niveauBatterie() {
